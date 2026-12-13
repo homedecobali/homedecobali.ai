@@ -3510,6 +3510,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       ensureRes().innerHTML = ''; document.getElementById('pgtop').innerHTML = '';
       prog.textContent = T('Facturen ophalen…');
       staffDirect('find_invoices', input(), 'Facturen').then(function(j){
+        if (!prog.isConnected) return; // 13-12 Rick: scherm al gewisseld (bv. Winkel → Online) — oud antwoord niet in het nieuwe scherm zetten
         prog.textContent = '';
         var job = j.print_job && j.print_job.invoices && j.print_job.invoices.length ? j.print_job : null;
         total = job ? (+job.found || job.invoices.length) : 0;
@@ -3523,8 +3524,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         if (st.period === 'all' && !st.q.length) job.invoices.forEach(function(x){ x.off = true });
         addInvoiceJob(job);
         drawPager();
-      }).catch(function(e){ prog.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); })
-        .then(function(){ busy = false; if (again) { again = false; load(); } });
+      }).catch(function(e){ if (!prog.isConnected) return; prog.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); })
+        .then(function(){ busy = false; if (!prog.isConnected) return; if (again) { again = false; load(); } });
     }
     function pressPeriod(p){ document.querySelectorAll('#pp .pill').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-p') === p ? 'true' : 'false') }) }
     function clearSearch(){ st.q = []; iv.value = ''; ix.hidden = true; }
