@@ -509,6 +509,27 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Zichtbare reviews waar we nog niet op gereageerd hebben", "Reseñas visibles que aún no hemos respondido", "Visible reviews we have not replied to yet"],
     ["3 sterren of minder", "3 estrellas o menos", "3 stars or fewer"],
     ["Lage scores om op te volgen", "Valoraciones bajas para hacer seguimiento", "Low ratings to follow up"],
+    ["Via reviewverzoek", "Por solicitud de reseña", "Via review request"],
+    ["Reviews die binnenkwamen via onze reviewverzoeken", "Reseñas recibidas a través de nuestras solicitudes de reseña", "Reviews that came in through our review requests"],
+    ["Reviewverzoeken", "Solicitudes de reseña", "Review requests"],
+    ["Periode reviewverzoeken", "Periodo de las solicitudes", "Review request period"],
+    ["Verstuurd", "Enviadas", "Sent"],
+    ["Formulier geopend", "Formulario abierto", "Form opened"],
+    ["Ingevuld", "Completadas", "Completed"],
+    ["Reactie na 7 dagen", "Respuesta tras 7 días", "Response after 7 days"],
+    ["Reviews hieruit", "Reseñas obtenidas", "Reviews from them"],
+    ["+{0} klaargezet", "+{0} programadas", "+{0} scheduled"],
+    ["{0}% van verzonden", "{0}% de las enviadas", "{0}% of sent"],
+    ["reactie {0}%", "respuesta {0}%", "response {0}%"],
+    ["{0} van {1} verzoeken", "{0} de {1} solicitudes", "{0} of {1} requests"],
+    ["nog geen verzoeken van 7+ dagen", "aún no hay solicitudes de 7+ días", "no requests of 7+ days yet"],
+    ["gem. {0} ★ · alles {1}", "media {0} ★ · total {1}", "avg {0} ★ · all {1}"],
+    ["{0} van {1} verzonden verzoeken leverden een review op", "{0} de {1} solicitudes enviadas generaron una reseña", "{0} of {1} sent requests led to a review"],
+    ["Verzoeken ophalen…", "Cargando solicitudes…", "Loading requests…"],
+    ["Via verzoek", "Por solicitud", "Via request"],
+    ["zelfde dag", "el mismo día", "same day"],
+    ["1 dag na verzending", "1 día después del envío", "1 day after sending"],
+    ["{0} dagen na verzending", "{0} días después del envío", "{0} days after sending"],
     ["Naam, order, product of tekst", "Nombre, pedido, producto o texto", "Name, order, product or text"],
     ["Zoeken", "Buscar", "Search"],
     ["Reviews ophalen…", "Cargando reseñas…", "Loading reviews…"],
@@ -2167,7 +2188,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       ['all','Alle reviews','Alle reviews, nieuwste eerst'],
       ['hidden','Verborgen','Niet op de site: 1-2 sterren, klachten of handmatig verborgen'],
       ['noreply','Zonder antwoord','Zichtbare reviews waar we nog niet op gereageerd hebben'],
-      ['low','3 sterren of minder','Lage scores om op te volgen'] ] }
+      ['low','3 sterren of minder','Lage scores om op te volgen'],
+      ['invite','Via reviewverzoek','Reviews die binnenkwamen via onze reviewverzoeken'] ] }
   ];
   function menusFor(){ return MENUS.filter(function(m){ return can(m.perm) }) }
   function closeMenus(){}
@@ -3293,21 +3315,36 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     });
   }
   function viewReviews(sub, title){
-    if (!document.getElementById('revcss')) { var st = document.createElement('style'); st.id = 'revcss'; st.textContent = '.rvl{display:grid;gap:14px;margin-top:16px}.rv{background:#fff;border:1px solid var(--hdb-border);border-radius:10px;padding:16px 18px}.rv.off{background:var(--hdb-soft);opacity:.85}.rv .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#8a7c68}.rv .st{color:#A4763F;letter-spacing:.1em;font-size:16px}.rv .st .o{color:#D9CBB4}.rv .nm{font-weight:600;color:var(--hdb-espresso)}.rv .tg{font-size:12px;padding:2px 8px;border-radius:10px;background:#E7EFDF;color:#4F6B3A}.rv.off .tg{background:#F3E1DC;color:#9B3B2A}.rv .t{font-weight:600;margin:10px 0 0;color:var(--hdb-espresso)}.rv .b{margin:8px 0 0;white-space:pre-line;line-height:1.55;color:var(--hdb-espresso)}.rv .ph{display:flex;gap:8px;margin-top:10px}.rv .ph img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--hdb-border)}.rv .rp{margin-top:10px;background:var(--hdb-soft);border-left:3px solid #A4763F;padding:10px 12px;border-radius:4px;font-size:14px;line-height:1.5;white-space:pre-line}.rv .rp b{display:block;color:#7A5230;margin-bottom:4px}.rv .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rv textarea{width:100%;box-sizing:border-box;min-height:90px;margin-top:10px;padding:10px;border:1px solid var(--hdb-border);border-radius:6px;font:inherit}.rvp{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}'; document.head.appendChild(st); }
-    var leads = { all:'Alle reviews, nieuwste eerst', hidden:'Niet op de site: 1-2 sterren, klachten of handmatig verborgen', noreply:'Zichtbare reviews waar we nog niet op gereageerd hebben', low:'Lage scores om op te volgen' };
+    if (!document.getElementById('revcss')) { var st = document.createElement('style'); st.id = 'revcss'; st.textContent = '.rvl{display:grid;gap:14px;margin-top:16px}.rv{background:#fff;border:1px solid var(--hdb-border);border-radius:10px;padding:16px 18px}.rv.off{background:var(--hdb-soft);opacity:.85}.rv .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#8a7c68}.rv .st{color:#A4763F;letter-spacing:.1em;font-size:16px}.rv .st .o{color:#D9CBB4}.rv .nm{font-weight:600;color:var(--hdb-espresso)}.rv .tg{font-size:12px;padding:2px 8px;border-radius:10px;background:#E7EFDF;color:#4F6B3A}.rv.off .tg{background:#F3E1DC;color:#9B3B2A}.rv .t{font-weight:600;margin:10px 0 0;color:var(--hdb-espresso)}.rv .b{margin:8px 0 0;white-space:pre-line;line-height:1.55;color:var(--hdb-espresso)}.rv .ph{display:flex;gap:8px;margin-top:10px}.rv .ph img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--hdb-border)}.rv .rp{margin-top:10px;background:var(--hdb-soft);border-left:3px solid #A4763F;padding:10px 12px;border-radius:4px;font-size:14px;line-height:1.5;white-space:pre-line}.rv .rp b{display:block;color:#7A5230;margin-bottom:4px}.rv .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rv textarea{width:100%;box-sizing:border-box;min-height:90px;margin-top:10px;padding:10px;border:1px solid var(--hdb-border);border-radius:6px;font:inherit}.rvp{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}'
+      // 13-12 Rick: reviewverzoeken-paneel. Tegels delen één raster (subgrid): label, getal en subregel staan in alle tegels op dezelfde hoogte, ook als een label in ES/EN afbreekt
+      + '.rvi{margin-top:16px}.rvi .ihd{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--hdb-brand);font-weight:600}'
+      + '.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:12px;row-gap:12px;margin-top:16px}'
+      + '.kpi{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:6px;align-items:end;text-align:left;background:#fff;border:1px solid var(--hdb-border);border-radius:10px;padding:14px 16px;box-shadow:var(--in)}'
+      + '.kpi .kl{font-size:13px;line-height:1.3;color:#8a7c68;align-self:start}.kpi .kv{font-size:28px;line-height:1.1;font-weight:600;color:var(--hdb-espresso);font-variant-numeric:tabular-nums;text-shadow:var(--emb)}.kpi .ks{font-size:13px;line-height:1.3;color:#8a7c68;align-self:start}'
+      + '.kbar{height:10px;border-radius:5px;background:var(--hdb-soft);box-shadow:var(--in);overflow:hidden;margin-top:16px}.kbar i{display:block;height:100%;background:linear-gradient(180deg,#8FA97A,#5F7F48);border-radius:5px}.kcap{font-size:13px;color:#8a7c68;margin:8px 0 0}'
+      + '@media (max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}'
+      + '.rv .tv{font-size:12px;padding:2px 8px;border-radius:10px;background:#F3E6D3;color:#7A5230;box-shadow:inset 0 1px 2px rgba(59,47,36,.16),0 1px 0 #fff}'; document.head.appendChild(st); }
+    var leads = { all:'Alle reviews, nieuwste eerst', hidden:'Niet op de site: 1-2 sterren, klachten of handmatig verborgen', noreply:'Zichtbare reviews waar we nog niet op gereageerd hebben', low:'Lage scores om op te volgen', invite:'Reviews die binnenkwamen via onze reviewverzoeken' };
+    var showInv = !sub || sub === 'all' || sub === 'invite';
     // 10-12 Rick: paginering en per pagina net zo als de Admin-schermen (Facturen): zoekrij + Per pagina 10/25/50 + paginering boven, paginering ook onder de lijst
     main.innerHTML = headHTML('Reviews', title, leads[sub] || '') + '<div class="panel"><div class="ifrow">'
       + '<form class="f" id="rq"><input id="rqv" type="search" placeholder="' + T('Naam, order, product of tekst') + '" aria-label="' + T('Zoeken') + '" autocomplete="off" style="width:300px"><button class="btn sec" type="submit">' + T('Zoeken') + '</button><button class="btn sec" type="button" id="rqx" hidden>' + T('Wissen') + '</button></form>'
       + '<span class="grow"></span>'
       + '<div class="pills" id="rpn" role="group" aria-label="' + T('Reviews per pagina') + '" style="align-items:center"><span class="pglbl">' + T('Per pagina') + '</span>'
       + [10, 25, 50].map(function(k){ return '<button type="button" class="pill" data-n="' + k + '" aria-pressed="' + (k === 25 ? 'true' : 'false') + '">' + k + '</button>' }).join('')
-      + '</div><div class="pager" id="rpgtop"></div></div><div id="rst" class="hint" style="margin-top:12px"></div></div><div class="rvl" id="rl"></div><div class="pager pgbot" id="rpg" style="margin-top:18px"></div>';
+      + '</div><div class="pager" id="rpgtop"></div></div><div id="rst" class="hint" style="margin-top:12px"></div></div>'
+      + (showInv ? '<div class="panel rvi"><div class="ifrow"><span class="ihd">' + T('Reviewverzoeken') + '</span><span class="grow"></span>'
+        + '<div class="pills" id="rip" role="group" aria-label="' + T('Periode reviewverzoeken') + '">'
+        + [['all','Alle datums'],['this_week','Deze week'],['this_month','Deze maand']].map(function(x, i){ return '<button type="button" class="pill" data-p="' + x[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(x[1]) + '</button>' }).join('')
+        + '</div><span class="ifsep" aria-hidden="true"></span><form class="f" id="rir"><label class="il">' + T('Van') + '<input id="rid1" type="date" required></label><label class="il">' + T('t/m') + '<input id="rid2" type="date"></label></form></div>'
+        + '<div id="rik"><p class="hint">' + T('Verzoeken ophalen…') + '</p></div></div>' : '')
+      + '<div class="rvl" id="rl"></div><div class="pager pgbot" id="rpg" style="margin-top:18px"></div>';
     var page = 1, q = '', PER = 25, total = 0, rl = document.getElementById('rl'), rst = document.getElementById('rst'), rpg = document.getElementById('rpg');
     function stars(n){ var h = ''; for (var i = 1; i <= 5; i++) h += i <= n ? '★' : '<span class="o">★</span>'; return h }
     function day(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) }
     function card(r){
       var prod = r.h ? '<a href="https://homedecobali.es/products/' + encodeURIComponent(r.h) + '" target="_blank" rel="noopener">' + escH(r.h.replace(/-/g, ' ')) + '</a>' : T('Winkel');
-      return '<article class="rv' + (r.pub ? '' : ' off') + '" data-id="' + r.id + '"><div class="top"><span class="st" aria-label="' + r.r + '/5">' + stars(r.r) + '</span><span class="nm">' + escH(r.n || '—') + '</span><span>' + day(r.d) + '</span>' + (r.o ? '<span>' + escH(r.o) + '</span>' : '') + '<span>' + prod + '</span>' + (r.l ? '<span>' + escH(String(r.l).toUpperCase()) + '</span>' : '') + '<span class="tg">' + (r.pub ? T('Zichtbaar') : T('Verborgen') + (r.why ? ' · ' + escH(r.why) : '')) + '</span></div>'
+      return '<article class="rv' + (r.pub ? '' : ' off') + '" data-id="' + r.id + '"><div class="top"><span class="st" aria-label="' + r.r + '/5">' + stars(r.r) + '</span><span class="nm">' + escH(r.n || '—') + '</span><span>' + day(r.d) + '</span>' + (r.o ? '<span>' + escH(r.o) + '</span>' : '') + '<span>' + prod + '</span>' + (r.l ? '<span>' + escH(String(r.l).toUpperCase()) + '</span>' : '') + (r.via ? '<span class="tv">' + T('Via verzoek') + ' · ' + (r.vd > 1 ? T('{0} dagen na verzending', r.vd) : T(r.vd === 1 ? '1 dag na verzending' : 'zelfde dag')) + '</span>' : '') + '<span class="tg">' + (r.pub ? T('Zichtbaar') : T('Verborgen') + (r.why ? ' · ' + escH(r.why) : '')) + '</span></div>'
         + (r.t ? '<p class="t">' + escH(r.t) + '</p>' : '') + (r.b ? '<p class="b">' + escH(r.b) + '</p>' : '')
         + (r.p && r.p.length ? '<div class="ph">' + r.p.map(function(u){ return '<img src="' + escH(String(u).replace('/image/upload/', '/image/upload/c_fill,w_128,h_128,f_auto,q_auto/')) + '" alt="" loading="lazy">' }).join('') + '</div>' : '')
         + (r.rp ? '<div class="rp"><b>' + T('Antwoord van HomeDecoBali') + '</b>' + escH(r.rp) + '</div>' : '')
@@ -3334,12 +3371,46 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         page = p; load(); if (box === rpg) top.scrollIntoView({ block:'center' });
       } }) });
     }
+    // 13-12 Rick: reviewverzoeken — verzonden, geopend, ingevuld, reactie (ook na 7 dagen) en reviews hieruit (RPC hdb_review_invite_stats)
+    var invLoaded = false, invQ = { period:'all' };
+    function n1(v){ return String(v).replace('.', lang === 'en' ? '.' : ',') }
+    function pct(a, b){ return b ? n1(Math.round(a / b * 1000) / 10) : '0' }
+    function drawInv(v){
+      var box = document.getElementById('rik'); if (!box || !v) return; invLoaded = true;
+      var sent = +v.sent || 0, done = +v.submitted || 0, ms = +v.mature_sent || 0, mo = +v.mature_submitted || 0;
+      function tile(l, val, s){ return '<div class="kpi"><span class="kl">' + escH(l) + '</span><span class="kv">' + escH(String(val)) + '</span><span class="ks">' + escH(s) + '</span></div>' }
+      box.innerHTML = '<div class="kpis">'
+        + tile(T('Verstuurd'), sent, T('+{0} klaargezet', +v.queued || 0))
+        + tile(T('Formulier geopend'), +v.opened || 0, T('{0}% van verzonden', pct(+v.opened || 0, sent)))
+        + tile(T('Ingevuld'), done, T('reactie {0}%', pct(done, sent)))
+        + tile(T('Reactie na 7 dagen'), ms ? pct(mo, ms) + '%' : '–', ms ? T('{0} van {1} verzoeken', mo, ms) : T('nog geen verzoeken van 7+ dagen'))
+        + tile(T('Reviews hieruit'), +v.reviews || 0, T('gem. {0} ★ · alles {1}', v.avg == null ? '–' : n1(v.avg), v.avg_all == null ? '–' : n1(v.avg_all)))
+        + '</div><div class="kbar" role="img" aria-label="' + T('reactie {0}%', pct(done, sent)) + '"><i style="width:' + (sent ? Math.min(100, Math.round(done / sent * 1000) / 10) : 0) + '%"></i></div>'
+        + '<p class="kcap">' + T('{0} van {1} verzonden verzoeken leverden een review op', done, sent) + '</p>';
+    }
+    function loadInv(){
+      var box = document.getElementById('rik'); if (!box) return;
+      box.innerHTML = '<p class="hint">' + T('Verzoeken ophalen…') + '</p>';
+      revPost(Object.assign({ action:'invites' }, invQ)).then(function(j){
+        if (!j.ok) { toast('Geen verbinding. Probeer het opnieuw.'); return; }
+        drawInv(j.inv);
+      }).catch(function(e){ if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+    }
+    if (showInv) {
+      var ripills = document.querySelectorAll('#rip .pill'), rid1 = document.getElementById('rid1'), rid2 = document.getElementById('rid2');
+      var ripPress = function(b){ ripills.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false') }) };
+      ripills.forEach(function(b){ b.onclick = function(){ ripPress(b); rid1.value = ''; rid2.value = ''; invQ = { period: b.getAttribute('data-p') }; loadInv(); } });
+      var ripRange = function(){ if (!rid1.value) return; if (rid2.value && rid2.value < rid1.value) rid2.value = rid1.value; ripPress(null); invQ = { period:'range', from: rid1.value, to: rid2.value || rid1.value }; loadInv(); };
+      rid1.onchange = ripRange; rid2.onchange = ripRange;
+      document.getElementById('rir').onsubmit = function(e){ e.preventDefault(); ripRange(); };
+    }
     var rows = [];
     function load(){
       rst.textContent = T('Reviews ophalen…');
       revPost({ action:'list', filter: sub || 'all', q: q, page: page, per: PER }).then(function(j){
         if (!j.ok) { rst.textContent = ''; toast(j.error === 'perm' ? 'Je hebt geen toegang tot dit onderdeel.' : 'Geen verbinding. Probeer het opnieuw.'); return; }
         rows = j.rows || []; var s = j.stats || {};
+        if (j.inv && !invLoaded) drawInv(j.inv);
         rst.textContent = T('{0} reviews · gemiddeld {1} · {2} zichtbaar · {3} verborgen', s.all || 0, String(s.avg || '-').replace('.', lang === 'en' ? '.' : ','), s.visible || 0, s.hidden || 0);
         rl.innerHTML = rows.length ? rows.map(card).join('') : '<p class="hint">' + T('Geen reviews gevonden.') + '</p>';
         total = +j.total || 0; drawPager();
