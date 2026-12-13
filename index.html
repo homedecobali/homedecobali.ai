@@ -12,6 +12,9 @@
   var q=new URLSearchParams();
   var o=(p.get('order')||'').replace(/[^#A-Za-z0-9-]/g,'').slice(0,20);
   if(o)q.set('order',o);
+  /* 13-12: statuslink uit de verzendbevestiging: sleutel t gaat mee (Dewi toont dan direct alleen de verzendstatus) */
+  var tk=(p.get('t')||'').replace(/[^0-9a-f]/g,'').slice(0,36);
+  if(o&&tk.length===36)q.set('t',tk);
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(p.get(k))q.set(k,p.get(k))});
   var s=q.toString();
   location.replace('https://homedecobali.es'+pre+'/pages/soporte'+(s?'?'+s:''));
@@ -64,6 +67,33 @@ body.embed .hero{padding:12px 12px 8px;gap:12px}
 body.embed .bubble{font-size:14px;padding:9px 12px}
 
 /* chat */
+/* 13-12: statuskaart (link uit de verzendbevestiging) */
+.msg.stc{white-space:normal;flex:1;max-width:100%;padding:14px;box-shadow:0 3px 10px rgba(59,47,36,.08)}
+.stc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.stc .tt{font-size:15px;color:var(--hdb-espresso)}
+.stc .bd{font-size:11px;color:#fff;background:var(--hdb-brand);border-radius:10px;padding:2px 9px;white-space:nowrap}
+.stc .bd.x{background:#9A4F22}
+.stc ol{list-style:none;margin:0;padding:0}
+.stc li{display:flex;gap:10px;font-size:13px;color:var(--hdb-espresso)}
+.stc .rl{display:flex;flex-direction:column;align-items:center;width:18px;flex:0 0 18px}
+.stc .dt{width:16px;height:16px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;background:#fff;border:2px solid var(--hdb-border)}
+.stc .ok .dt{background:var(--hdb-brand);border:0}
+.stc .now .dt{border:4px solid var(--hdb-copper);box-shadow:0 0 0 4px rgba(164,118,63,.18)}
+.stc .exc .dt{background:#9A4F22;border:0;font-weight:bold;font-size:11px;box-shadow:0 0 0 4px rgba(154,79,34,.18)}
+.stc .ln{width:2px;flex:1;min-height:14px;background:var(--hdb-border)}
+.stc .ok .ln{background:var(--hdb-brand)}
+.stc li:last-child .ln{display:none}
+.stc .tx{padding-bottom:10px}
+.stc .todo .tx{color:#8a7c68}
+.stc .now .tx b,.stc .exc .tx b{font-weight:bold}.stc .exc .tx b{color:#9A4F22}
+.stc .d{color:#8a7c68}
+.stc .inf{color:var(--hdb-text);padding-top:2px;line-height:1.4}
+.stc .adv{margin-top:8px;background:#FBF1E8;border:1px solid #EBCDB4;border-radius:8px;padding:8px 10px;color:var(--hdb-text);line-height:1.45;font-size:13px}
+.stc .trk{margin:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stc .num{font-weight:bold;letter-spacing:1px;color:var(--hdb-espresso);background:#fff;border:1px dashed var(--hdb-copper);border-radius:6px;padding:4px 8px}
+.stc .cp{background:none;border:1px solid var(--hdb-copper);color:var(--hdb-brand);font:inherit;font-size:12px;border-radius:6px;padding:4px 8px;cursor:pointer;min-height:30px}
+.stc .lk{font-size:13px;margin-top:6px}
+.stc .ft{margin-top:12px;padding-top:10px;border-top:1px solid #E8DFD0;font-size:11px;color:#8a7c68;line-height:1.5}
 #log{flex:1;overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:8px;align-items:flex-end}
 .row.u{justify-content:flex-end}
@@ -253,6 +283,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   if (P.get('embed')==='1') document.body.classList.add('embed');
   var lang = ['es','pt','en'].indexOf(P.get('lang'))>=0 ? P.get('lang') : 'es';
   var order = (P.get('order')||'').replace(/[^#A-Za-z0-9-]/g,'').slice(0,20);
+  // 13-12: geheime sleutel uit de verzendbevestiging (alleen samen met order); Dewi toont dan direct de verzendstatus
+  var tok = (P.get('t')||'').replace(/[^0-9a-f]/g,'').slice(0,36); if (tok.length!==36 || !order) tok='';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
   function sset(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
@@ -349,6 +381,33 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     r.appendChild(av); r.appendChild(m); log.appendChild(r);
     if (animate) speak(m, text); else m.innerHTML = md(text);
     log.scrollTop=log.scrollHeight; return m;
+  }
+  // 13-12: statuskaart (alleen verzendstatus); tekst en labels komen kant-en-klaar van de server (ES/PT/EN)
+  function addStatusCard(s){
+    if (!s || !s.steps) return null;
+    var r=document.createElement('div'); r.className='row a';
+    var av=document.createElement('span'); av.className='mini';
+    var m=document.createElement('div'); m.className='msg stc';
+    var h='<div class="hd"><span class="tt">'+escH(s.title||'MRW')+'</span><span class="bd'+(s.exception&&s.stage!=='delivered'?' x':'')+'">'+escH(s.badge||'')+'</span></div><ol>';
+    s.steps.forEach(function(x){
+      var dot = x.state==='ok' ? '&#10003;' : x.state==='exc' ? '!' : '';
+      var lab = (x.state==='now'||x.state==='exc') ? '<b>'+escH(x.label)+'</b>' : escH(x.label);
+      h+='<li class="'+escH(x.state)+'"><span class="rl" aria-hidden="true"><span class="dt">'+dot+'</span><span class="ln"></span></span><div class="tx">'+lab+(x.date?' <span class="d">· '+escH(x.date)+'</span>':'')+(x.info?'<div class="inf">'+escH(x.info)+'</div>':'');
+      if (x.state==='exc' && s.advice){
+        h+='<div class="adv">'+escH(s.advice)+(s.tracking_number?'<div class="trk"><span class="num">'+escH(s.tracking_number)+'</span><button type="button" class="cp">'+escH((s.labels&&s.labels.copy)||'Copiar')+'</button></div>':'')
+          +'<div class="lk"><a href="'+escH(s.links.mrw)+'" target="_blank" rel="noopener">'+escH(s.labels.mrw)+'</a>'+(s.exception!=='return'?' · <a href="'+escH(s.links.office)+'" target="_blank" rel="noopener">'+escH(s.labels.office)+'</a>':'')+'</div></div>';
+      }
+      h+='</div></li>';
+    });
+    h+='</ol>';
+    if (s.late) h+='<div class="adv">'+escH(s.late)+'</div>';
+    if (!s.advice && s.tracking_number) h+='<div class="lk">MRW <b>'+escH(s.tracking_number)+'</b> · <a href="'+escH(s.links.mrw)+'" target="_blank" rel="noopener">'+escH(s.labels.mrw)+'</a></div>';
+    if (s.note) h+='<div class="ft">'+escH(s.note)+'</div>';
+    if (s.updated) h+='<div class="ft">'+escH(s.updated)+'</div>';
+    m.innerHTML=h;
+    var cp=m.querySelector('.cp');
+    if (cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(s.tracking_number).then(function(){ cp.textContent='✓' }) }catch(e){} };
+    r.appendChild(av); r.appendChild(m); log.appendChild(r); log.scrollTop=log.scrollHeight; return m;
   }
   function addDots(){
     var r=document.createElement('div'); r.className='row a';
@@ -1380,16 +1439,40 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     var hi = order ? t.helloOrder.replace('{o}', order) : t.hello;
     log.innerHTML=''; chips.innerHTML='';
     newchat.textContent=t.newc; newchat.hidden=!history.length;
-    history.forEach(function(m){ m.role==='user' ? addUser(m.content) : addDewi(m.content,false) });
+    history.forEach(function(m){ if (m.hidden) return; if (m.card){ addStatusCard(m.card); if (m.followup) addDewi(m.followup,false); return; } m.role==='user' ? addUser(m.content) : addDewi(m.content,false) });
     var showChips = function(){ if (staff) return; caret.style.display='none'; if(!history.length && !order) t.chips.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c; b.onclick=function(){ ask(c) }; chips.appendChild(b) }) };
     caret.style.display='';
     if (history.length && first){ intro.innerHTML=md(hi); showChips(); return; }
     intro.textContent='';
+    if (tok && !history.length) return openStatus(first);
     // even wachten tot de stuiter-binnenkomst bijna klaar is
     setTimeout(function(){ if (staff) return; speak(intro, hi, showChips) }, first && !reduce ? 900 : 0);
   }
   document.querySelectorAll('[data-l]').forEach(function(b){ b.onclick=function(){ if(lang===b.getAttribute('data-l')) return; lang=b.getAttribute('data-l'); TRK.ev('chat_lang', lang); render(false) } });
 
+  // 13-12: link uit de verzendbevestiging (order + sleutel): Dewi toont meteen de verzendstatus, zonder controlevraag
+  function openStatus(first){
+    var t=T[lang], qtxt={es:'¿Cómo va mi envío?',pt:'Como está o meu envio?',en:'How is my shipment doing?'}[lang];
+    var userMsg='[Pedido '+order+'] '+qtxt;
+    var dots=addDots(); send.disabled=true;
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:csid, lang:lang, order:order, t:tok, status_open:true, messages:[{role:'user', content:userMsg}]})})
+      .then(function(r){ return r.json() })
+      .then(function(j){
+        dots.remove();
+        var hi=j.reply||t.helloOrder.replace('{o}', order);
+        setTimeout(function(){ speak(intro, hi, function(){ caret.style.display='none' }) }, first && !reduce ? 900 : 0);
+        if (j.status){
+          TRK.ev('chat_statuslink', lang);
+          addStatusCard(j.status);
+          if (j.followup) addDewi(j.followup,false);
+          history=[{role:'user', content:userMsg, hidden:true},
+                   {role:'assistant', content:hi+'\n'+(j.status.badge||'')+(j.status.tracking_number?' · MRW '+j.status.tracking_number:'')+(j.followup?'\n\n'+j.followup:''), card:j.status, followup:j.followup||''}];
+          sset('hdbai_hist', JSON.stringify(history)); touchChat(); newchat.hidden=false;
+        } else { tok=''; }
+      })
+      .catch(function(){ dots.remove(); tok=''; speak(intro, t.helloOrder.replace('{o}', order), function(){ caret.style.display='none' }) })
+      .then(function(){ send.disabled=false });
+  }
   function ask(text){
     text=text.trim(); if(!text) return;
     if (staff) return askStaff(text);
@@ -1401,7 +1484,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     history.push({role:'user', content:text});
     send.disabled=true; q.value='';
     var dots=addDots();
-    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:csid, lang:lang, messages:outgoing.slice(-16)})})
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tok ? {session_id:csid, lang:lang, order:order, t:tok, messages:outgoing.slice(-16)} : {session_id:csid, lang:lang, messages:outgoing.slice(-16)})})
       .then(function(r){ return r.json() })
       .then(function(j){ dots.remove(); var a=j.reply||T[lang].err; addDewi(a,true); history.push({role:'assistant', content:a}); sset('hdbai_hist', JSON.stringify(history.slice(-16))); touchChat() })
       .catch(function(){ dots.remove(); addDewi(T[lang].err,true); history.pop() })
