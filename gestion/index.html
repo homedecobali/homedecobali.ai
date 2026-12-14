@@ -1064,6 +1064,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["Open in Shopify", "Abiertos en Shopify", "Open in Shopify"],
     ["Nog geen etiket", "Sin etiqueta", "No label yet"],
     ["Etiket geprint, wacht op MRW", "Etiqueta impresa, espera a MRW", "Label printed, waiting for MRW"],
+    ["Etiket geprint, nog niet op Verzonden", "Etiqueta impresa, aún no en Enviado", "Label printed, not yet marked Shipped"],
+    ["Opgehaald door MRW", "Recogido por MRW", "Picked up by MRW"],
+    ["Etiket geprint, nog niet opgehaald", "Etiqueta impresa, aún no recogida", "Label printed, not yet picked up"],
+    ["om 18:05 op Verzonden in Shopify", "a las 18:05 pasa a Enviado en Shopify", "marked Shipped in Shopify at 18:05"],
     ["Niet in de backorderlijst", "Fuera de la lista de pendientes", "Not in the backorder list"],
     ["Al verzonden", "Ya enviados", "Already shipped"],
     ["Sluit aan", "Cuadra", "Matches"],
@@ -2770,7 +2774,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // dewi-mrw action 'recent' + todo:true, alle pagina's. Ligt er al een live etiket te wachten, dan staat de order in MRW orders onderhanden.
   // 07-12: oudste en nieuwste pagina tegelijk ophalen tot ze elkaar raken (snel bij ~100 orders)
   // 11-12 (Rick): aansluiting met Shopify. Server geeft bij todo open_count (alle open orders in Shopify) en skipped (open, maar geen webshop/verzendadres).
-  var unsentMeta = null, trkCnt = null;
+  // 14-12 (Rick): trkPick = per order met live etiket (nog niet op Verzonden): true = MRW heeft hem opgehaald (gevuld door Verzendingen volgen)
+  var unsentMeta = null, trkCnt = null, trkPick = null;
   function fetchUnsent(){
     var A = { seen:{}, max:0 }, D = { seen:{}, min:Infinity }, all = {}, M = { open:null, skip:{} };
     function page(S, desc){
@@ -2797,7 +2802,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         if (!ok) (lv && o.fulfillment !== 'FULFILLED' ? lab : oth).push(ok ? '' : { name:o.name, why: o.financial && o.financial !== 'PAID' && o.financial !== 'PARTIALLY_REFUNDED' ? 'np' : '' });
         return ok;
       }).sort(function(a, b){ return new Date(a.date) - new Date(b.date) || (a.name < b.name ? -1 : 1) });
-      unsentMeta = { open: M.open, back: back.length, late: back.filter(function(o){ return dayOf(o) > 3 }).length, label: lab.length,
+      unsentMeta = { open: M.open, back: back.length, late: back.filter(function(o){ return dayOf(o) > 3 }).length, label: lab.length, labN: lab.map(function(x){ return x.name }),
         other: oth.concat(Object.keys(M.skip).map(function(k){ var x = M.skip[k]; return { name:x.name, why: x.source && x.source !== 'web' ? 'shop' : x.ship ? '' : 'noaddr' } })) };
       return back;
     });
@@ -2817,17 +2822,23 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var m = unsentMeta; if (!m) return '';
     var oth = m.other || [], sum = m.back + m.label + oth.length, open = m.open == null ? null : m.open, diff = open == null ? 0 : open - sum, k = trkCnt;
     var why = { shop: T('winkelorder'), noaddr: T('geen verzendadres'), np: T('niet betaald') };
+    // 14-12 (Rick): "wacht op MRW" klopte niet: de meeste etiketten zijn al opgehaald en wachten alleen op 18:05 (Verzonden in Shopify). Splitsen op MRW-status.
+    var lp = null;
+    if (trkPick && m.labN && m.labN.length === m.label) { lp = { up:0, wait:0, waitN:[] }; m.labN.forEach(function(n){ if (trkPick[n]) lp.up++; else { lp.wait++; lp.waitN.push(escH(n)) } }) }
     var box = function(c, lbl, n, href, sub){ return '<' + (href ? 'a href="' + href + '"' : 'div') + ' class="rcb" style="--rc:' + c + '"><small>' + lbl + '</small><b>' + n + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</' + (href ? 'a' : 'div') + '>' };
     // 12-12 (Rick): uitvouwbaar, standaard dicht; de kop toont de som en of hij sluit
     var h = '<summary class="rchd"><span class="rcchev" aria-hidden="true"></span><h2>' + T('Aansluiting met Shopify') + '</h2><span class="rcsum">' + (open == null ? '' : open + ' = ') + m.back + ' + ' + m.label + (oth.length ? ' + ' + oth.length : '') + (k ? ' · ' + T('Al verzonden') + ' ' + k.shipped : '') + '</span>' + (open == null ? '' : diff === 0 ? '<span class="rcok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' + T('Sluit aan') + '</span>' : '<span class="rcbad">' + T('Verschil {0}', (diff > 0 ? '+' : '') + diff) + '</span>') + '</summary><div class="rcbody">';
     h += '<div class="rceq">' + (open == null ? '' : '<div class="rcb tot"><small>' + T('Open in Shopify') + '</small><b>' + open + '</b></div><span class="op" aria-hidden="true">=</span>')
       + box('#A81C1C', T('Nog geen etiket'), m.back, '#/ship/label', m.late ? T('{0} te laat · {1} op tijd', m.late, m.back - m.late) : '')
-      + '<span class="op" aria-hidden="true">+</span>' + box('#A4763F', T('Etiket geprint, wacht op MRW'), m.label, '#/ship/track', '')
+      + (lp ? '<span class="op" aria-hidden="true">+</span>' + box('#A4763F', T('Opgehaald door MRW'), lp.up, '#/ship/track', T('om 18:05 op Verzonden in Shopify'))
+          + '<span class="op" aria-hidden="true">+</span>' + box('#C9A46B', T('Etiket geprint, nog niet opgehaald'), lp.wait, '#/ship/track', lp.waitN.join(', '))
+        : '<span class="op" aria-hidden="true">+</span>' + box('#A4763F', T('Etiket geprint, nog niet op Verzonden'), m.label, '#/ship/track', ''))
       + (oth.length ? '<span class="op" aria-hidden="true">+</span>' + box('#B3A692', T('Niet in de backorderlijst'), oth.length, '', oth.map(function(x){ return escH(x.name) + (why[x.why] ? ' (' + why[x.why] + ')' : '') }).join(', ')) : '')
       + (k ? '<span class="op" aria-hidden="true" style="color:#B3A692">|</span>' + box('#2E7D4F', T('Al verzonden'), k.shipped, '#/ship/track', T('{0} onderweg · {1} afgeleverd · {2} let op', k.road, k.deliv + k.rev, k.bad)) : '') + '</div>';
     if (k) {
-      var seg = [[m.late, '#A81C1C'], [m.back - m.late, '#6F9E3F', '#1d1a16'], [m.label, '#A4763F'], [oth.length, '#B3A692', '#1d1a16'], [k.road, '#3E6A8A'], [k.bad, '#E2902F', '#1d1a16'], [k.deliv, '#2E7D4F'], [k.rev, '#3B2F24']];
-      var tot = seg.reduce(function(a, x){ return a + x[0] }, 0) || 1, cut = 3 + (oth.length ? 1 : 0) - 1, left = m.back + m.label + oth.length;
+      var seg = [[m.late, '#A81C1C'], [m.back - m.late, '#6F9E3F', '#1d1a16'], [lp ? lp.up : m.label, '#A4763F'], [lp ? lp.wait : 0, '#C9A46B', '#1d1a16'], [oth.length, '#B3A692', '#1d1a16'], [k.road, '#3E6A8A'], [k.bad, '#E2902F', '#1d1a16'], [k.deliv, '#2E7D4F'], [k.rev, '#3B2F24']];
+      var tot = seg.reduce(function(a, x){ return a + x[0] }, 0) || 1, cut = -1, left = m.back + m.label + oth.length;
+      for (var ci = 0; ci <= 4; ci++) if (seg[ci][0]) cut = ci; // scheiding na het laatste open-blok (ook als een blok 0 is)
       h += '<div class="rclab" aria-hidden="true"><span style="width:' + (left / tot * 100) + '%">' + T('OPEN IN SHOPIFY · {0}', left) + '</span><span style="flex:1">' + T('AL VERZONDEN · {0}', k.shipped) + '</span></div>'
         + '<div class="rcbar" aria-hidden="true">' + seg.map(function(x, i){ return x[0] ? '<span' + (i === cut ? ' class="cut"' : '') + ' style="width:' + (x[0] / tot * 100) + '%;--c:' + x[1] + (x[2] ? ';--t:' + x[2] : '') + '">' + (x[0] / tot > .035 ? x[0] : '') + '</span>' : '' }).join('') + '</div>';
     }
@@ -2918,6 +2929,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   var TRK_ATT = /ausente|cerrad|concertad|pr[oó]xima entrega|nueva entrega|aplazad|no localizad/;
   var TRK_DEPOT = /recibido en franquicia|franquicia de destino|franquicia destino/;
   var TRK_OUT = /reparto/;
+  var TRK_WAIT = /pendiente de recog/; // 14-12 (Rick): MRW-status 47, etiket bekend maar pakket nog niet opgehaald
   function trkX(k){ for (var i = 0; i < TRKX.length; i++) if (TRKX[i][0] === k) return TRKX[i]; return null }
   // 11-12 (Rick): kleur per fase (achtergrond, tekst); laatste = Let op
   var TRKC = [['#A4763F','#fff'],['#D9B32F','#1d1a16'],['#3E6A8A','#fff'],['#2F5872','#fff'],['#1F6E6E','#fff'],['#2E7D4F','#fff'],['#3B2F24','#fff']];
@@ -2946,7 +2958,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     // 10-12 (Rick): live MRW-status (agent MRW Afleverstatus) tonen na de verzendbevestiging; incidenten (bv. 04 adres onjuist) = Let op
     var tdesc = m.track_desc && !m.delivered_at ? String(m.track_desc).toLowerCase() : '';
     // 12-12 (Rick): MRW-status telt los van het afhandelen in Shopify (ook etiketten die nog op de ophaaldag wachten worden 4x per dag gevolgd)
-    var scan = live && !!(tdesc || m.track_status);
+    var wait = TRK_WAIT.test(tdesc), scan = live && !!(tdesc || m.track_status) && !wait;
     var prob = tdesc && TRK_PROB.test(tdesc);
     var exc = !tdesc || prob ? null : TRK_RET.test(tdesc) ? 'ret' : TRK_PICK.test(tdesc) ? 'pick' : TRK_ATT.test(tdesc) ? 'att' : null;
     var lvl = !scan ? 0 : exc === 'att' || exc === 'pick' || TRK_OUT.test(tdesc) ? 3 : TRK_DEPOT.test(tdesc) ? 2 : 1;
@@ -2955,7 +2967,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var st = [
       { s: live || f ? 'ok' : 'no', at: live ? lab : null, info: live && m.numero_envio ? 'MRW ' + m.numero_envio + (m.colli ? ' · ' + pl(+m.colli, '{0} collo', '{0} colli') : '') : f ? T('etiket via de MRW-app in Shopify') + (o.tracking && o.tracking.length ? ' · ' + o.tracking[0] : '') : '' },
       { s: f ? 'ok' : bad ? 'bad' : 'no', at: fAt, info: bad ? T('LET OP: niet als verzonden gemarkeerd') : !f && live && m.fulfill_at ? T('MRW haalt op op {0}', trkDate(m.fulfill_at, true)) + ' · ' + T('mail gepland {0}', trkDate(m.fulfill_at, true) + ' 18:05') : '' },
-      { s: dl || (scan && !prob) ? 'ok' : 'no', at: null, info: lvl === 1 && !exc ? mrwTxt : live && !dl && !scan ? T('wacht op de eerste MRW-status (10:20, 14:20, 18:20, 22:20)') : '' },
+      { s: dl || (scan && !prob) ? 'ok' : 'no', at: null, info: lvl === 1 && !exc ? mrwTxt : live && !dl && !scan ? (wait ? mrwTxt : T('wacht op de eerste MRW-status (10:20, 14:20, 18:20, 22:20)')) : '' },
       { s: dl || (lvl >= 2 && !prob) ? 'ok' : 'no', at: null, info: lvl === 2 ? mrwTxt : '' },
       { s: dl || (lvl >= 3 && !prob) ? 'ok' : 'no', at: null, info: lvl === 3 && !exc ? mrwTxt : '' },
       { s: dl ? 'ok' : late || prob ? 'bad' : 'no', at: m.delivered_at || null, info: prob ? T('LET OP: {0}', tdesc) : exc ? T(trkX(exc)[1]) + ' · ' + mrwTxt : late ? T('LET OP: 7+ dagen onderweg') + (tdesc ? ' (' + tdesc + ')' : '') : '' },
@@ -2996,7 +3008,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       var k = { shipped:0, road:0, deliv:0, rev:0, bad:0 };
       list.forEach(function(o){ var st = trkSteps(o), bad = trkBad(st), n = trkStage(st), ck = trkCat(st); if (ck !== '0') c[ck] = (c[ck] || 0) + 1;
         if (st[1].s === 'ok') { k.shipped++; if (bad) k.bad++; else if (n >= 7) k.rev++; else if (n >= 6) k.deliv++; else k.road++ } });
-      if (done) { trkCnt = k; drawRecon() }
+      if (done) { trkCnt = k; trkPick = {}; list.forEach(function(o){ var mm = o.mrw || {}; if (mm.mode === 'live' && mm.fulfill_status !== 'done') trkPick[o.name] = trkStage(trkSteps(o)) >= 3 }); drawRecon() }
       function nodeB(key, label, p){
         return '<button type="button" class="node" data-f="' + key + '" aria-pressed="' + (fil === key ? 'true' : 'false') + '" style="--c:' + p[0] + ';--t:' + p[1] + '" aria-label="' + escH(label + ': ' + pl(c[key] || 0, '{0} order', '{0} orders')) + '"><span class="dot">' + (c[key] || 0) + '</span><b>' + escH(label) + '</b></button>' }
       tf.innerHTML = '<div class="nodes n7">' + TRK.map(function(t, i){ return nodeB(String(i + 1), T(t), TRKC[i]) }).join('') + '</div>'
