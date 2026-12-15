@@ -1763,15 +1763,16 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     var a = o.address || {};
     var d = o.date ? new Date(o.date).toLocaleDateString(T.loc, { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) : '';
     var lines = o.lines || [], tot = 0;
-    var rows = lines.map(function(l){ tot += l.qty; return '<tr><td class="sku">' + escH(l.sku) + '</td><td>' + escH(l.name) + (l.variant ? '<br><small>' + escH(l.variant) + '</small>' : '') + '</td><td class="q">' + l.qty + '</td></tr>' }).join('');
+    // 15-12 (Rick): thumbnail links per artikel (lookup met thumbs:true levert l.img)
+    var rows = lines.map(function(l){ tot += l.qty; var im = /^https:\/\/cdn\.shopify\.com\//.test(l.img || '') ? '<img src="' + escH(l.img + (l.img.indexOf('?') >= 0 ? '&' : '?') + 'width=160') + '" alt="">' : ''; return '<tr><td class="th">' + im + '</td><td class="sku">' + escH(l.sku) + '</td><td>' + escH(l.name) + (l.variant ? '<br><small>' + escH(l.variant) + '</small>' : '') + '</td><td class="q">' + l.qty + '</td></tr>' }).join('');
     return '<div class="ps"><div class="hd"><div><img class="lg" src="' + SLIP_LOGO + '" alt="HomeDecoBali"></div>'
-      + '<div class="fr">PG.A 2 La Regia Oeste, s/n<br>03189 Campoamor (Alicante)<br>info@homedecobali.com · homedecobali.es</div></div>'
+      + '<div class="fr">PG.A 2 La Regia Oeste, s/n<br>03189 Campoamor (Alicante)<br>support@homedecobali.com · homedecobali.es</div></div>'
       + '<h1>' + T.t + '</h1>'
       + '<div class="meta"><div><b>' + T.o + ':</b> ' + escH(o.name) + '<br><b>' + T.d + ':</b> ' + escH(d) + (o.shipping_method ? '<br><b>' + T.ship + ':</b> ' + escH(o.shipping_method) : '') + '</div>'
       + '<div class="ad"><b>' + T.to + '</b><br>' + escH(a.name) + (a.company ? '<br>' + escH(a.company) : '') + '<br>' + escH(a.address1) + (a.address2 ? '<br>' + escH(a.address2) : '')
       + '<br>' + escH(a.zip) + ' ' + escH(a.city) + (a.province ? '<br>' + escH(a.province) : '') + '<br>' + escH(a.country === 'PT' ? 'Portugal' : a.country === 'ES' ? 'España' : a.country) + '</div></div>'
-      + '<table><thead><tr><th class="sku">' + T.ref + '</th><th>' + T.art + '</th><th class="q">' + T.qty + '</th></tr></thead><tbody>' + rows + '</tbody>'
-      + '<tfoot><tr><td></td><td class="tl">' + T.tot + '</td><td class="q">' + tot + '</td></tr></tfoot></table>'
+      + '<table><thead><tr><th class="th"></th><th class="sku">' + T.ref + '</th><th>' + T.art + '</th><th class="q">' + T.qty + '</th></tr></thead><tbody>' + rows + '</tbody>'
+      + '<tfoot><tr><td></td><td></td><td class="tl">' + T.tot + '</td><td class="q">' + tot + '</td></tr></tfoot></table>'
       + (o.note ? '<div class="nt"><b>' + T.note + ':</b> ' + escH(o.note) + '</div>' : '')
       + '<div class="ms"><img src="' + SLIP_SEAL + '" alt=""><div>“' + escH(T.ms) + '”</div></div>'
       + '<div class="ty">' + thanks(T, nth, o) + '</div></div>';
@@ -1789,7 +1790,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     + '.ps h1{font-weight:normal;font-size:18pt;letter-spacing:2px;margin:8mm 0 5mm}'
     + '.ps .meta{display:flex;justify-content:space-between;gap:10mm;line-height:1.5;margin-bottom:8mm}.ps .ad{min-width:70mm}'
     + '.ps table{width:100%;border-collapse:collapse}.ps th{text-align:left;font-weight:normal;font-size:9pt;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #000;padding:2mm}'
-    + '.ps td{padding:2.5mm 2mm;border-bottom:1px solid #bbb;vertical-align:top}.ps td small{color:#444}.ps .sku{width:32mm;white-space:nowrap}.ps .q{width:18mm;text-align:right}'
+    + '.ps td{padding:2.5mm 2mm;border-bottom:1px solid #bbb;vertical-align:top}.ps td small{color:#444}.ps .sku{width:32mm;white-space:nowrap}.ps .q{width:18mm;text-align:right}.ps .th{width:20mm;padding-right:0}.ps .th img{display:block;width:18mm;height:18mm;object-fit:cover;border:1px solid #bbb}'
     + '.ps tfoot td{border-bottom:0;border-top:1px solid #000;font-weight:bold}.ps .tl{text-align:right}'
     + '.ps .nt{margin-top:8mm;padding:3mm;border:1px solid #000;font-size:10pt}.ps .ms{margin:18mm auto 0;max-width:150mm;border:1px solid #000;padding:4mm 6mm;display:flex;align-items:center;gap:5mm;font-style:italic;font-size:10.5pt;line-height:1.45}.ps .ms img{flex:none;width:18mm;height:18mm}.ps .ms div{flex:1;text-align:center}'
     + '.ps .ty{margin-top:7mm;text-align:center;font-style:italic;font-size:13pt}';
@@ -1797,7 +1798,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     if (printing) return;
     if (btn) { btn.disabled = true; btn.textContent = T('Ophalen…'); }
     var reset = function(){ if (btn) { btn.disabled = false; btn.textContent = T('Pakbon'); } };
-    mrwPost({ action:'lookup', order: orderName }).then(function(j){
+    mrwPost({ action:'lookup', order: orderName, thumbs:true }).then(function(j){ return (j && j.ok === true && j.order) ? j : mrwPost({ action:'lookup', order: orderName }) }).then(function(j){
       if (!j || j.ok !== true || !j.order) { reset(); toast((j && j.reply) || 'De order kon niet worden opgehaald.'); return; }
       if (!j.order.lines || !j.order.lines.length) { reset(); toast(T('Geen artikelen gevonden voor {0}.', orderName)); return; }
       printing = true;
