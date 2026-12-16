@@ -448,6 +448,17 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   try { var l0 = localStorage.getItem('hdbg_lang'); if (LANGS.indexOf(l0) !== -1) lang = l0 } catch (e) {}
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
+    ["Voorlopig · e-mail", "Provisional · email", "Provisional · email"],
+    ["Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend", "Comunicado por email; el cliente aún no ha registrado el RMA en Dewi", "Reported by email; the customer has not yet registered the RMA with Dewi"],
+    ["Voorlopige melding (e-mail)", "Incidencia provisional (email)", "Provisional report (email)"],
+    ["Gemeld per e-mail", "Comunicado por email", "Reported by email"],
+    ["De klant heeft de RMA daarna via Dewi ingediend.", "Después, el cliente registró el RMA en Dewi.", "The customer then registered the RMA with Dewi."],
+    ["Nog geen RMA via Dewi: de klant moet de melding nog indienen.", "Aún sin RMA en Dewi: el cliente todavía tiene que registrar la incidencia.", "No RMA via Dewi yet: the customer still has to register the claim."],
+    ["Open de mail in Gmail", "Abrir el correo en Gmail", "Open the email in Gmail"],
+    ["Foto’s uit de e-mail", "Fotos del email", "Photos from the email"],
+    ["E-mail", "Email", "Email"],
+    ["Antwoord met Dewi-link verstuurd.", "Respuesta con enlace a Dewi enviada.", "Reply with Dewi link sent."],
+    ["Niet automatisch beantwoord: wij hadden de klant al zelf geantwoord.", "Sin respuesta automática: ya habíamos contestado al cliente.", "No automatic reply: we had already answered the customer."],
     ["DOA", "DOA", "DOA"],
     ["Schademeldingen bij ontvangst: foto’s en details per melding", "Incidencias por daños en la entrega: fotos y detalles por incidencia", "Damage on arrival reports: photos and details per report"],
     ["DOA · schade bij ontvangst", "DOA · daños en la entrega", "DOA · damaged on arrival"],
@@ -3417,11 +3428,13 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '.doa-d .dmail{font-size:14px;margin:0 0 14px}.doa-d .dsts{margin:0 0 16px}'
       + '.dit{background:#fff;border:1px solid var(--hdb-border);border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:var(--up)}'
       + '.dit .dih{display:flex;gap:12px;align-items:center}.dit .dih img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}'
-      + '.dit .dsch{margin:10px 0;font-style:italic;color:var(--hdb-espresso);white-space:pre-line}.dit .dlab{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--hdb-brand);margin:8px 0 6px}'
-      + '.dit .phs{display:flex;flex-wrap:wrap;gap:8px}.dit .phs button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.15)}'
-      + '.dit .phs img{width:92px;height:92px;object-fit:cover;border-radius:8px;display:block}.dit .same{font-size:13px}'
+      + '.dit .dsch{margin:10px 0;font-style:italic;color:var(--hdb-espresso);white-space:pre-line}.doa-d .dlab{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--hdb-brand);margin:8px 0 6px}'
+      + '.doa-d .phs{display:flex;flex-wrap:wrap;gap:8px}.doa-d .phs button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.15)}'
+      + '.doa-d .phs img{width:92px;height:92px;object-fit:cover;border-radius:8px;display:block}.dit .same{font-size:13px}'
       + '.doa-d .dact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.doa-d .dact a.btn{text-decoration:none;display:inline-flex;align-items:center}'
       + '.doa-d .tag{font-size:13px;padding:3px 9px;background:var(--hdb-soft);color:var(--hdb-brand);display:inline-block;border-radius:10px}.doa-d .tag.alert{background:#fff4e0;color:#8a2a1a;border:1px solid #f0d3a2}.doa-d .tag.done{background:var(--hdb-border);color:var(--hdb-espresso)}'
+      + '.doa .tag.prov,.doa-d .tag.prov{background:#EEF1E2;color:#4f5a2a;border:1px solid #cdd6ad;white-space:nowrap}.doa .sku,.doa-d .sku{font-size:12px;letter-spacing:.5px;color:var(--hdb-brand);background:var(--hdb-soft);border-radius:6px;padding:1px 6px;margin-right:6px;white-space:nowrap}'
+      + '.doa-d .dmailb{background:#fff;border:1px solid var(--hdb-border);border-left:4px solid #6B7A3A;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px}.doa-d .dmailb b{color:var(--hdb-espresso)}.doa-d .dmailb p{margin:4px 0}'
       + '#pic img.doaz{max-width:92vw;max-height:80vh;width:auto;height:auto}';
       document.head.appendChild(st); }
     main.innerHTML = '<div data-m="ship"><div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(T('DOA · schade bij ontvangst')) + '</h1></div>'
@@ -3442,11 +3455,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function draw(){
       if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="msgl">' + T(q.q || q.period !== 'all' ? 'Geen schademeldingen gevonden.' : 'Er zijn nog geen schademeldingen.') + '</td></tr>'; pg.innerHTML = ''; return; }
       tb.innerHTML = rows.map(function(r, i){
-        var it = r.it || [], first = it.length ? escH(it[0].t || '—') : '—';
+        var it = r.it || [], lab = function(x){ return (x.sku ? '<span class="sku">' + escH(x.sku) + '</span>' : '') + escH(x.t || '—') }, first = it.length ? lab(it[0]) : '—';
         var more = it.length > 1 ? '<button type="button" class="more" data-x="' + i + '" aria-expanded="false" title="' + escH(T('Alle artikelen tonen')) + '">+' + (it.length - 1) + ' <span aria-hidden="true">▸</span></button>'
-          + '<ul class="its" hidden>' + it.map(function(x){ return '<li>' + escH(x.t || '—') + '</li>' }).join('') + '</ul>' : '';
+          + '<ul class="its" hidden>' + it.map(function(x){ return '<li>' + lab(x) + '</li>' }).join('') + '</ul>' : '';
         return '<tr class="or' + (r.id === selId ? ' on' : '') + '" data-i="' + i + '" tabindex="0">'
-          + '<td><b>' + escH(r.no) + '</b>' + (r.st === 'nieuw' ? '<span class="tag alert">' + T('nieuw') + '</span>' : r.st === 'afgehandeld' ? '<span class="tag done" style="margin-left:6px">' + T('afgehandeld') + '</span>' : '') + '</td>'
+          + '<td>' + (r.no ? '<b>' + escH(r.no) + '</b>' : '<span class="tag prov" title="' + escH(T('Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend')) + '">' + T('Voorlopig · e-mail') + '</span>') + (r.st === 'nieuw' ? '<span class="tag alert">' + T('nieuw') + '</span>' : r.st === 'afgehandeld' ? '<span class="tag done" style="margin-left:6px">' + T('afgehandeld') + '</span>' : '') + '</td>'
           + '<td>' + escH(r.o || '–') + '</td><td>' + day(r.od) + '</td><td>' + day(r.sd) + '</td>'
           + '<td class="c"><span class="dg ' + dcls(r.dg) + '">' + (r.dg == null ? '–' : r.dg) + '</span></td>'
           + '<td class="ic">' + first + more + '</td></tr>';
@@ -3491,8 +3504,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (!r) return; if (dr) { dr.remove(); bd.remove(); }
       selId = r.id; tb.querySelectorAll('tr.or').forEach(function(t){ t.classList.toggle('on', rows[+t.getAttribute('data-i')] === r) });
       bd = document.createElement('div'); bd.className = 'doa-bd'; bd.onclick = closeClaim;
-      dr = document.createElement('aside'); dr.className = 'doa-dr'; dr.setAttribute('data-m', 'ship'); dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', r.no); dr.tabIndex = -1;
-      dr.innerHTML = '<div class="wcx"><button type="button" class="btn sec" id="dx">' + T('Sluiten') + ' ×</button></div><section class="panel doa-d" id="ddd"><div class="kick">' + escH(r.no) + '</div><h2>' + escH(r.o || '') + '</h2><p class="msgl">' + T('Melding ophalen…') + '</p></section>';
+      dr = document.createElement('aside'); dr.className = 'doa-dr'; dr.setAttribute('data-m', 'ship'); dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', r.no || r.o || 'DOA'); dr.tabIndex = -1;
+      dr.innerHTML = '<div class="wcx"><button type="button" class="btn sec" id="dx">' + T('Sluiten') + ' ×</button></div><section class="panel doa-d" id="ddd"><div class="kick">' + escH(r.no || T('Voorlopige melding (e-mail)')) + '</div><h2>' + escH(r.o || '') + '</h2><p class="msgl">' + T('Melding ophalen…') + '</p></section>';
       document.body.appendChild(bd); document.body.appendChild(dr); dr.focus();
       dr.querySelector('#dx').onclick = closeClaim;
       document.addEventListener('keydown', escClose); window.addEventListener('hashchange', closeClaim);
@@ -3506,19 +3519,26 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function drawClaim(box, c){
       var ph = c.photos || [], its = c.it || [];
       function imgs(list, cap){ return list.map(function(x, n){ return '<button type="button" class="dz" data-u="' + escH(x.u) + '" data-cap="' + escH(cap + ' ' + (n + 1)) + '" aria-label="' + escH(T('Foto vergroten')) + '"><img src="' + escH(x.u) + '" alt="" loading="lazy"></button>' }).join('') }
-      box.innerHTML = '<div class="kick">' + escH(c.no) + '</div><h2>' + escH((c.o || '') + (c.n ? ' · ' + c.n : '')) + '</h2>'
+      var mp = ph.filter(function(f){ return f.k === 'mail' }), m = c.mail;
+      box.innerHTML = '<div class="kick">' + escH(c.no || T('Voorlopige melding (e-mail)')) + '</div><h2>' + escH((c.o || '') + (c.n ? ' · ' + c.n : '')) + '</h2>'
         + '<div class="dmeta"><span class="tag' + (c.st === 'nieuw' ? ' alert' : c.st === 'afgehandeld' ? ' done' : '') + '">' + escH(T(DOA_ST[c.st] || c.st)) + '</span>'
         + [T('Melding {0}', day(c.d)), T('verzonden {0}', day(c.sd)), T('besteld {0}', day(c.od))].map(function(x){ return '<span style="white-space:nowrap">' + escH(x) + '</span>' }).join(' · ') + '</div>'
         + (c.e ? '<p class="dmail">' + escH(c.e) + (c.l ? ' · ' + escH(String(c.l).toUpperCase()) : '') + '</p>' : '')
         + (c.by && c.st !== 'nieuw' ? '<p class="hint" style="margin:0 0 12px">' + T('Status gezet door {0} op {1}', escH(c.by), day(c.at)) + '</p>' : '')
         + '<div class="pills dsts" role="group" aria-label="' + T('Status') + '">' + Object.keys(DOA_ST).map(function(k){ return '<button type="button" class="pill" data-st="' + k + '" aria-pressed="' + (c.st === k ? 'true' : 'false') + '">' + T(DOA_ST[k]) + '</button>' }).join('') + '</div>'
-        + (c.desc ? '<div class="dit"><div class="dlab">' + T('Toelichting klant') + '</div><div class="dsch">' + escH(c.desc) + '</div></div>' : '')
+        + (m ? '<div class="dmailb"><div class="dlab" style="margin-top:0">' + T('Gemeld per e-mail') + '</div>'
+            + (m.subject ? '<p><b>' + escH(m.subject) + '</b>' + (m.received ? ' · ' + day(m.received) : '') + '</p>' : '')
+            + (m.summary ? '<p>' + escH(m.summary) + '</p>' : '')
+            + '<p class="hint">' + escH(c.no ? T('De klant heeft de RMA daarna via Dewi ingediend.') : T('Nog geen RMA via Dewi: de klant moet de melding nog indienen.')) + (m.note ? ' ' + escH(T(m.note)) : '') + '</p>'
+            + '<p><a href="https://mail.google.com/mail/?authuser=info@homedecobali.com#all/' + encodeURIComponent(m.thread) + '" target="_blank" rel="noopener">' + T('Open de mail in Gmail') + ' →</a></p>'
+            + (mp.length ? '<div class="dlab">' + T('Foto’s uit de e-mail') + '</div><div class="phs">' + imgs(mp, T('E-mail')) + '</div>' : '') + '</div>' : '')
+        + (c.desc && c.no ? '<div class="dit"><div class="dlab">' + T('Toelichting klant') + '</div><div class="dsch">' + escH(c.desc) + '</div></div>' : '')
         + its.map(function(x, k){
             var pp = ph.filter(function(f){ return f.p === k + 1 && f.k === 'prod' }), pb = ph.filter(function(f){ return f.p === k + 1 && f.k === 'box' });
-            return '<div class="dit"><div class="dih">' + (x.img ? '<img src="' + escH(x.img) + '" alt="">' : '') + '<b>' + (k + 1) + '. ' + escH(x.t || '—') + '</b></div>'
+            return '<div class="dit"><div class="dih">' + (x.img ? '<img src="' + escH(x.img) + '" alt="">' : '') + '<div><b>' + (k + 1) + '. ' + escH(x.t || '—') + '</b>' + (x.sku ? '<br><span class="sku">SKU ' + escH(x.sku) + '</span>' : '') + '</div></div>'
               + (x.sch ? '<div class="dsch">“' + escH(x.sch) + '”</div>' : '')
-              + '<div class="dlab">' + T('Foto’s product') + '</div><div class="phs">' + (pp.length ? imgs(pp, T('Product')) : '<span class="same hint">' + T('Geen foto') + '</span>') + '</div>'
-              + '<div class="dlab">' + T('Foto’s verpakking') + '</div><div class="phs">' + (pb.length ? imgs(pb, T('Verpakking')) : '<span class="same hint">' + T(k ? 'Zelfde doos als artikel 1' : 'Geen foto') + '</span>') + '</div></div>';
+              + (!c.no ? '' : '<div class="dlab">' + T('Foto’s product') + '</div><div class="phs">' + (pp.length ? imgs(pp, T('Product')) : '<span class="same hint">' + T('Geen foto') + '</span>') + '</div>'
+              + '<div class="dlab">' + T('Foto’s verpakking') + '</div><div class="phs">' + (pb.length ? imgs(pb, T('Verpakking')) : '<span class="same hint">' + T(k ? 'Zelfde doos als artikel 1' : 'Geen foto') + '</span>') + '</div>') + '</div>';
           }).join('')
         + (ph.length ? '<p class="hint">' + T('Foto-links zijn een uur geldig. Daarna de melding opnieuw openen.') + '</p>' : '')
         + '<div class="dact">' + (c.oid ? '<a class="btn sec" href="https://admin.shopify.com/store/c62tdp-kr/orders/' + encodeURIComponent(c.oid) + '" target="_blank" rel="noopener">' + T('Order in Shopify') + '</a>' : '')
