@@ -68,3 +68,19 @@ Rechten staan per medewerker in `hdb_ai_staff.perms`: `labels` (etiketten) en/of
 
 ## Live zetten (na test)
 Zie `docs/shopify-integratie.md` — widget in het theme, link in orderbevestiging/verzendmails.
+
+## Schademelding via Dewi (16-12-2026)
+Knop **"¿Algún problema con tu pedido?"** in de verzendbevestiging (HDB · OFFICE · Verzendbevestiging Klant `bKnX54LxCDQnzRSG`) opent
+`https://homedecobali.ai/?m=claim&lang=..&order=..&t=..` (zelfde geheime sleutel als de statuslink; `m=claim` wordt níet doorgestuurd naar /pages/soporte).
+
+| Stap | Wat Dewi doet |
+| --- | --- |
+| 1 product | open vraag: wat is er met &lt;product&gt; gebeurd? |
+| meer producten | kaartjes om één of meer producten te kiezen (of "iets anders van de bestelling"), daarna de open vraag |
+| beschrijving met schadewoord | vraagt foto's (verplicht, max. 6, in de browser verkleind tot 1600 px JPEG) |
+| geen schadewoord | vraagt "is het beschadigd aangekomen?" ja → foto's verplicht · nee → foto's optioneel |
+| versturen | n8n **HDB · CUSTSERV · Dewi Schademelding** `TiV9dULKywnuuIiG` (`POST /webhook/dewi-claim`, acties `start`/`submit`) |
+
+Backend: Supabase `hdb_claims` (meldnummer `INC-<jj>-<ordernr>-<n>`), privé-bucket `hdb-claims` (foto's), RPC's `hdb_claim_context` / `hdb_claim_create` / `hdb_claim_finish` (alleen service_role).
+Mail met transcript + foto's (inline + bijlage) naar support@homedecobali.com (antwoorden gaat naar de klant) en bevestiging aan de klant in ES/PT/EN via Mail Layout Klant (reply-to support@).
+Migratie: `supabase/migrations/20261216_hdb_claims_schademelding.sql`.

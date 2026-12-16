@@ -8,6 +8,8 @@
 (function(){try{
   var p=new URLSearchParams(location.search);
   if(p.get('embed')==='1'||window.self!==window.top)return;
+  /* 16-12: schademelding uit de verzendbevestiging blijft op homedecobali.ai (eigen venster, foto-upload) */
+  if(p.get('m')==='claim'&&p.get('order')&&p.get('t'))return;
   var l=p.get('lang'),pre=l==='pt'?'/pt':l==='en'?'/en':'';
   var q=new URLSearchParams();
   var o=(p.get('order')||'').replace(/[^#A-Za-z0-9-]/g,'').slice(0,20);
@@ -118,6 +120,33 @@ form button{background:var(--hdb-copper);color:var(--hdb-white);border:0;border-
 form button:disabled{opacity:.5;cursor:default}
 footer{font-size:11px;color:var(--hdb-text);text-align:center;padding:0 16px 10px;opacity:.8}
 footer a{color:var(--hdb-copper)}
+/* 16-12: schademelding (m=claim) — productkeuze en foto's */
+.msg.clm{white-space:normal;flex:1;max-width:100%;padding:12px;box-shadow:0 3px 10px rgba(59,47,36,.08)}
+.cl-items{display:flex;flex-direction:column;gap:8px}
+.cl-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--hdb-cream);border:1px solid var(--hdb-border);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:var(--hdb-espresso);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(59,47,36,.08)}
+button.cl-it{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+button.cl-it:hover{border-color:var(--hdb-copper)}
+.cl-it[aria-pressed=true]{border-color:var(--hdb-brand);background:#fff;box-shadow:0 0 0 2px rgba(122,82,48,.18),0 2px 6px rgba(59,47,36,.12)}
+.cl-it img,.cl-it .ph{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:0 0 52px;border:1px solid var(--hdb-border);background:#fff}
+.cl-it .tl{flex:1;line-height:1.35}
+.cl-it .ck{width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:2px solid var(--hdb-border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+.cl-it[aria-pressed=true] .ck{background:var(--hdb-brand);border-color:var(--hdb-brand)}
+.cl-it[aria-pressed=true] .ck::after{content:"\2713"}
+.clm.lock button.cl-it{cursor:default}
+.cl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.cl-go,.cl-sec{font:inherit;font-size:14px;border-radius:8px;padding:9px 16px;cursor:pointer;min-height:40px}
+.cl-go{background:var(--hdb-brand);color:#fff;border:0;box-shadow:0 2px 0 #5c3d22,0 3px 8px rgba(59,47,36,.2)}
+.cl-go:active{transform:translateY(1px);box-shadow:0 1px 0 #5c3d22}
+.cl-sec{background:var(--hdb-soft);color:var(--hdb-brand);border:1px solid var(--hdb-border);box-shadow:inset 0 1px 0 #fff}
+.cl-go:disabled,.cl-sec:disabled{opacity:.45;cursor:default;transform:none}
+.cl-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.cl-ph:empty{display:none}
+.cl-th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--hdb-border);box-shadow:0 2px 6px rgba(59,47,36,.12)}
+.cl-th img{width:100%;height:100%;object-fit:cover;display:block}
+.cl-th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(59,47,36,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.clm.lock .cl-th button{display:none}
+.cl-note{font-size:12px;color:#8a7c68;margin-top:8px;line-height:1.45}
+textarea:disabled{background:var(--hdb-soft);opacity:.7}
 @media (prefers-reduced-motion:reduce){.dewi.bounce,.dewi.talking .head,.blink,.caret{animation:none}}
 
 /* medewerkermodus (07-11) */
@@ -285,6 +314,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   var order = (P.get('order')||'').replace(/[^#A-Za-z0-9-]/g,'').slice(0,20);
   // 13-12: geheime sleutel uit de verzendbevestiging (alleen samen met order); Dewi toont dan direct de verzendstatus
   var tok = (P.get('t')||'').replace(/[^0-9a-f]/g,'').slice(0,36); if (tok.length!==36 || !order) tok='';
+  // 16-12: schademelding (knop in de verzendbevestiging): m=claim + order + sleutel
+  var claim = P.get('m')==='claim' && !!tok;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
   function sset(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
@@ -1430,12 +1461,245 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     log.scrollTop = log.scrollHeight;
   }
 
+
+  // =====================================================================
+  // 16-12 Schademelding: knop "¿Algún problema con tu pedido?" in de verzendbevestiging
+  // -> homedecobali.ai/?m=claim&lang=..&order=..&t=..  Dewi stelt een open vraag over het
+  // product (bij meerdere producten eerst: welk(e)), vraagt bij schade om foto's (upload hier,
+  // verkleind in de browser) en stuurt de melding naar n8n HDB · CUSTSERV · Dewi Schademelding
+  // (webhook dewi-claim): mail met transcript + foto's naar support@ en bevestiging aan de klant.
+  // =====================================================================
+  var CLAIM_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-claim';
+  var CT = {
+    es:{ph:'Escribe aquí qué ha pasado…', hi:'Hola{n}, soy Dewi. Siento mucho que algo no haya ido bien con tu pedido {o}.',
+      one:' Cuéntame con tus palabras: ¿qué ha pasado con tu {p}?', many:' ¿Sobre qué producto o productos es? Puedes elegir uno o varios.',
+      none:' Cuéntame con tus palabras qué ha pasado con tu pedido.', pick:'Continuar', other:'Es otra cosa del pedido',
+      ask1:'Cuéntame con tus palabras qué ha pasado con tu {p}.', askN:'Cuéntame con tus palabras qué ha pasado con estos productos.', askO:'Cuéntame con tus palabras qué ha pasado con tu pedido.',
+      dmg:'Vaya, lo siento mucho. Para poder reclamarlo al transportista, las fotos son muy importantes. ¿Puedes subir fotos del producto dañado y, si puedes, también de la caja o el embalaje?',
+      isdmg:'Gracias por explicármelo. ¿El producto ha llegado dañado o roto?', yes:'Sí, ha llegado dañado', no:'No, es otro problema',
+      opt:'Entendido. Si quieres, puedes añadir fotos: nos ayudan a entenderlo mejor.',
+      more:'Gracias, lo añado a tu aviso.', add:'Añadir fotos', addm:'Añadir más fotos', send:'Enviar aviso', sendno:'Enviar sin fotos', max:'Hasta 6 fotos. Mejor con buena luz y que se vea bien el daño.',
+      need:'Sube al menos una foto del daño, por favor.', photosU:'{k} foto(s)', busy:'Enviando tu aviso…', bad:'No he podido leer esta foto. Prueba con otra (JPG o PNG).',
+      done:'Gracias{n}. He pasado tu aviso **{c}** a nuestro equipo de atención al cliente, y uno de nuestros compañeros se encargará personalmente de resolverlo.\n\nSiempre intentamos enviarte una pieza de reemplazo. Como nuestras piezas están hechas a mano en Bali y cada una es única, no siempre es posible; en ese caso buscaremos contigo otra buena solución.',
+      mailed:'\n\nTe he enviado una confirmación a {e}. Gracias por avisarnos: haremos todo lo posible para que esto se resuelva bien.',
+      nomail:'\n\nSi no recibes nuestro correo en unos minutos, escríbenos a support@homedecobali.com indicando {c}. Gracias por avisarnos: haremos todo lo posible para que esto se resuelva bien.',
+      fail:'Vaya, no he podido enviar tu aviso. Inténtalo otra vez o escríbenos a support@homedecobali.com con tu número de pedido y las fotos.', retry:'Intentar otra vez',
+      nolink:'No he podido abrir tu aviso con este enlace. Escríbenos a support@homedecobali.com con tu número de pedido y unas fotos, y te ayudamos enseguida.',
+      limit:'Ya hemos recibido varios avisos de este pedido hoy. Nuestro equipo te escribirá pronto; si quieres añadir algo, escríbenos a support@homedecobali.com.',
+      rm:'Quitar'},
+    pt:{ph:'Escreve aqui o que aconteceu…', hi:'Olá{n}, sou a Dewi. Lamento muito que algo não tenha corrido bem com a tua encomenda {o}.',
+      one:' Conta-me por palavras tuas: o que aconteceu com «{p}»?', many:' A que artigo ou artigos se refere? Podes escolher um ou vários.',
+      none:' Conta-me por palavras tuas o que aconteceu com a tua encomenda.', pick:'Continuar', other:'É outra coisa da encomenda',
+      ask1:'Conta-me por palavras tuas o que aconteceu com «{p}».', askN:'Conta-me por palavras tuas o que aconteceu com estes artigos.', askO:'Conta-me por palavras tuas o que aconteceu com a tua encomenda.',
+      dmg:'Lamento imenso. Para podermos reclamar junto da transportadora, as fotos são muito importantes. Podes enviar fotos do artigo danificado e, se possível, também da caixa ou da embalagem?',
+      isdmg:'Obrigada por me explicares. O artigo chegou danificado ou partido?', yes:'Sim, chegou danificado', no:'Não, é outro problema',
+      opt:'Entendido. Se quiseres, podes juntar fotos: ajudam-nos a perceber melhor.',
+      more:'Obrigada, junto isto à tua comunicação.', add:'Juntar fotos', addm:'Juntar mais fotos', send:'Enviar comunicação', sendno:'Enviar sem fotos', max:'Até 6 fotos. De preferência com boa luz e com o dano bem visível.',
+      need:'Envia pelo menos uma foto do dano, por favor.', photosU:'{k} foto(s)', busy:'A enviar a tua comunicação…', bad:'Não consegui ler esta foto. Experimenta outra (JPG ou PNG).',
+      done:'Obrigada{n}. Passei a tua comunicação **{c}** à nossa equipa de apoio ao cliente, e um dos nossos colegas vai tratar dela pessoalmente.\n\nTentamos sempre enviar-te uma peça de substituição. Como as nossas peças são feitas à mão em Bali e cada uma é única, nem sempre é possível; nesse caso encontraremos contigo outra boa solução.',
+      mailed:'\n\nEnviei-te uma confirmação para {e}. Obrigada por nos avisares: faremos tudo o que for possível para resolver isto da melhor forma.',
+      nomail:'\n\nSe não receberes o nosso email dentro de alguns minutos, escreve-nos para support@homedecobali.com indicando {c}. Obrigada por nos avisares: faremos tudo o que for possível para resolver isto da melhor forma.',
+      fail:'Não consegui enviar a tua comunicação. Tenta novamente ou escreve-nos para support@homedecobali.com com o número da encomenda e as fotos.', retry:'Tentar novamente',
+      nolink:'Não consegui abrir a tua comunicação com este link. Escreve-nos para support@homedecobali.com com o número da encomenda e algumas fotos, e ajudamos-te já.',
+      limit:'Já recebemos várias comunicações desta encomenda hoje. A nossa equipa vai escrever-te em breve; se quiseres acrescentar algo, escreve para support@homedecobali.com.',
+      rm:'Remover'},
+    en:{ph:'Tell me here what happened…', hi:'Hi{n}, I\'m Dewi. I\'m so sorry something went wrong with your order {o}.',
+      one:' Tell me in your own words: what happened to your {p}?', many:' Which item or items is it about? You can pick one or more.',
+      none:' Tell me in your own words what happened with your order.', pick:'Continue', other:'It\'s something else about the order',
+      ask1:'Tell me in your own words what happened to your {p}.', askN:'Tell me in your own words what happened to these items.', askO:'Tell me in your own words what happened with your order.',
+      dmg:'Oh no, I\'m so sorry. To claim it with the carrier, photos are really important. Could you upload photos of the damaged item and, if you can, of the box or packaging too?',
+      isdmg:'Thanks for explaining. Did the item arrive damaged or broken?', yes:'Yes, it arrived damaged', no:'No, it\'s another problem',
+      opt:'Got it. If you like, you can add photos: they help us understand it better.',
+      more:'Thanks, I\'ve added that to your report.', add:'Add photos', addm:'Add more photos', send:'Send report', sendno:'Send without photos', max:'Up to 6 photos. Ideally in good light, with the damage clearly visible.',
+      need:'Please upload at least one photo of the damage.', photosU:'{k} photo(s)', busy:'Sending your report…', bad:'I couldn\'t read this photo. Please try another one (JPG or PNG).',
+      done:'Thank you{n}. I\'ve passed your report **{c}** to our customer service team, and one of our colleagues will personally take care of it.\n\nWe always try to send you a replacement piece. Because our pieces are handmade in Bali and each one is unique, that is not always possible; in that case we\'ll find another good solution together with you.',
+      mailed:'\n\nI\'ve sent a confirmation to {e}. Thank you for letting us know: we\'ll do everything we can to put this right.',
+      nomail:'\n\nIf you don\'t receive our email within a few minutes, please write to support@homedecobali.com quoting {c}. Thank you for letting us know: we\'ll do everything we can to put this right.',
+      fail:'Sorry, I couldn\'t send your report. Please try again or email support@homedecobali.com with your order number and the photos.', retry:'Try again',
+      nolink:'I couldn\'t open your report with this link. Please email support@homedecobali.com with your order number and a few photos and we\'ll help you right away.',
+      limit:'We have already received several reports for this order today. Our team will write to you soon; to add anything, email support@homedecobali.com.',
+      rm:'Remove'}
+  };
+  var DMG_RE = /(rot[oa]s?\b|roto|rompi|rompe|dañ|danad|danific|partid|parti[ou]|quebr|golpe|aplast|esmag|grieta|agriet|rachad|fissur|desconch|lascad|astill|abollad|amolgad|amassad|descosid|arrancad|despegad|descolad|rasgad|rajad|broken|break|damag|crack|smash|shatter|dent|chipp|scratch|ray[ao]d|riscad|torn|bent|dobrad|doblad|estragad|estropead|mojad|molhad|wet)/i;
+  var CL = null;
+  function claimT(){ return CT[lang] || CT.es }
+  function clSay(text, opts){ CL.tr.push({who:'dewi', text:text.replace(/\*\*/g,'')}); return addDewi(text, !(opts && opts.quiet)) }
+  function clUser(text){ CL.tr.push({who:'klant', text:text}); addUser(text) }
+  function clComposer(on){ q.disabled=!on; send.disabled=!on; if (on) setTimeout(function(){ try{ q.focus() }catch(e){} }, 50) }
+  function clChips(list){
+    chips.innerHTML='';
+    list.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c[0]; b.onclick=function(){ chips.innerHTML=''; c[1]() }; chips.appendChild(b) });
+  }
+  function titlesOf(ids){ return CL.ctx.items.filter(function(x){ return ids.indexOf(x.product_id)>=0 }).map(function(x){ return x.title }) }
+  function prodCard(items, selectable, onPick){
+    var r=document.createElement('div'); r.className='row a';
+    var av=document.createElement('span'); av.className='mini';
+    var m=document.createElement('div'); m.className='msg clm';
+    var h='<div class="cl-items">';
+    items.forEach(function(x){
+      h+='<'+(selectable?'button type="button"':'div')+' class="cl-it'+(selectable?' sel':'')+'" data-id="'+escH(x.product_id)+'"'+(selectable?' aria-pressed="false"':'')+'>'
+        +(x.image?'<img src="'+escH(x.image)+'" alt="" loading="lazy">':'<span class="ph"></span>')
+        +'<span class="tl">'+escH(x.title)+'</span>'+(selectable?'<span class="ck" aria-hidden="true"></span>':'')+'</'+(selectable?'button':'div')+'>';
+    });
+    h+='</div>';
+    if (selectable) h+='<div class="cl-acts"><button type="button" class="cl-go" disabled>'+escH(claimT().pick)+'</button><button type="button" class="cl-sec cl-oth">'+escH(claimT().other)+'</button></div>';
+    m.innerHTML=h; r.appendChild(av); r.appendChild(m); log.appendChild(r); log.scrollTop=log.scrollHeight;
+    if (selectable){
+      var go=m.querySelector('.cl-go'), sel=[];
+      m.querySelectorAll('.cl-it').forEach(function(b){ b.onclick=function(){
+        if (m.classList.contains('lock')) return;
+        var id=b.getAttribute('data-id'), i=sel.indexOf(id);
+        if (i>=0) sel.splice(i,1); else sel.push(id);
+        b.setAttribute('aria-pressed', i<0); go.disabled=!sel.length;
+      } });
+      go.onclick=function(){ m.classList.add('lock'); go.disabled=true; m.querySelector('.cl-oth').disabled=true; onPick(sel.slice()) };
+      m.querySelector('.cl-oth').onclick=function(){ m.classList.add('lock'); go.disabled=true; this.disabled=true; onPick([]) };
+    }
+    return m;
+  }
+  // foto verkleinen in de browser: max 1600 px, JPEG 82 %
+  function shrink(file){
+    return new Promise(function(res, rej){
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){
+        var w=img.naturalWidth, h=img.naturalHeight, s=Math.min(1, 1600/Math.max(w,h));
+        var c=document.createElement('canvas'); c.width=Math.round(w*s); c.height=Math.round(h*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+        var d=c.toDataURL('image/jpeg',0.82); res({ data:d.split(',')[1], type:'image/jpeg', preview:d });
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('img')) };
+      img.src=url;
+    });
+  }
+  function photoCard(required){
+    var t=claimT();
+    var r=document.createElement('div'); r.className='row a';
+    var av=document.createElement('span'); av.className='mini';
+    var m=document.createElement('div'); m.className='msg clm';
+    m.innerHTML='<div class="cl-ph"></div><input type="file" accept="image/*" multiple hidden>'
+      +'<div class="cl-acts"><button type="button" class="cl-sec cl-add">'+escH(t.add)+'</button><button type="button" class="cl-go cl-send">'+escH(required?t.send:t.sendno)+'</button></div>'
+      +'<div class="cl-note">'+escH(t.max)+'</div>';
+    r.appendChild(av); r.appendChild(m); log.appendChild(r); log.scrollTop=log.scrollHeight;
+    var grid=m.querySelector('.cl-ph'), inp=m.querySelector('input'), add=m.querySelector('.cl-add'), go=m.querySelector('.cl-send'), note=m.querySelector('.cl-note');
+    function upd(){
+      grid.innerHTML='';
+      CL.photos.forEach(function(p,i){
+        var d=document.createElement('div'); d.className='cl-th';
+        d.innerHTML='<img src="'+p.preview+'" alt=""><button type="button" aria-label="'+escH(t.rm)+'">&times;</button>';
+        d.querySelector('button').onclick=function(){ if (m.classList.contains('lock')) return; CL.photos.splice(i,1); upd() };
+        grid.appendChild(d);
+      });
+      add.textContent = CL.photos.length ? t.addm : t.add;
+      add.disabled = CL.photos.length>=6 || m.classList.contains('lock');
+      go.textContent = (required || CL.photos.length) ? t.send : t.sendno;
+      go.disabled = (required && !CL.photos.length) || m.classList.contains('lock');
+      log.scrollTop=log.scrollHeight;
+    }
+    add.onclick=function(){ inp.click() };
+    inp.onchange=function(){
+      var files=[].slice.call(inp.files||[]).slice(0, 6-CL.photos.length); inp.value='';
+      note.textContent=t.max;
+      files.reduce(function(pr,f){ return pr.then(function(){ return shrink(f).then(function(p){ CL.photos.push(p); upd() }).catch(function(){ note.textContent=t.bad }) }) }, Promise.resolve());
+    };
+    go.onclick=function(){
+      if (required && !CL.photos.length){ note.textContent=t.need; return }
+      m.classList.add('lock'); upd(); clSubmit(m);
+    };
+    CL.photoCard=m; upd();
+  }
+  function clToPhotos(damage){
+    CL.ptype = damage ? 'damage' : 'other'; CL.step='photos';
+    clSay(damage ? claimT().dmg : claimT().opt);
+    photoCard(damage); clComposer(true);
+  }
+  function clAnswer(text){
+    var t=claimT();
+    clUser(text); touchChat(); q.value='';
+    if (CL.step==='desc'){
+      CL.desc = text;
+      if (DMG_RE.test(text)) return clToPhotos(true);
+      CL.step='isdmg'; clComposer(false);
+      clSay(t.isdmg);
+      clChips([[t.yes, function(){ clUser(t.yes); clToPhotos(true) }], [t.no, function(){ clUser(t.no); clToPhotos(false) }]]);
+      return;
+    }
+    // extra uitleg tijdens de fotostap of na de keuzevraag
+    CL.desc += '\n' + text;
+    clSay(t.more);
+  }
+  function clSubmit(card){
+    var t=claimT();
+    if (CL.photos.length) CL.tr.push({who:'klant', text:'('+t.photosU.replace('{k}', CL.photos.length)+')'});
+    clComposer(false); chips.innerHTML='';
+    var dots=addDots();
+    var body={ action:'submit', order:order, t:tok, lang:lang, product_ids:CL.sel, problem_type:CL.ptype, description:CL.desc,
+      transcript:CL.tr, photos:CL.photos.map(function(p){ return { data:p.data, type:p.type } }) };
+    fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().catch(function(){ return { ok:false } }) })
+      .then(function(j){
+        dots.remove();
+        if (!j || !j.ok){
+          if (j && j.error==='limit'){ clSay(t.limit); CL.step='done'; return }
+          if (CL.photos.length) CL.tr.pop();
+          clSay(t.fail); card.classList.remove('lock');
+          clChips([[t.retry, function(){ card.classList.add('lock'); clSubmit(card) }]]);
+          return;
+        }
+        TRK.ev('claim_sent', lang); CL.step='done';
+        var nm = CL.ctx.first_name ? ', '+CL.ctx.first_name : '';
+        var msg = t.done.replace('{n}', nm).replace('{c}', j.claim_no) + (j.mailed && j.email_masked ? t.mailed.replace('{e}', j.email_masked) : t.nomail.replace('{c}', j.claim_no));
+        addDewi(msg, true);
+        // daarna gewoon verder praten met Dewi (zonder sleutel)
+        claim=false; tok=''; q.placeholder=T[lang].ph; clComposer(true);
+      })
+      .catch(function(){ dots.remove(); if (CL.photos.length) CL.tr.pop(); clSay(t.fail); card.classList.remove('lock');
+        clChips([[t.retry, function(){ card.classList.add('lock'); clSubmit(card) }]]) });
+  }
+  function openClaim(first){
+    var t=claimT();
+    chips.innerHTML=''; log.innerHTML=''; newchat.hidden=true; intro.textContent=''; caret.style.display='';
+    q.placeholder=t.ph; clComposer(false);
+    CL = { ctx:null, step:'load', sel:[], ptype:'damage', desc:'', photos:[], tr:[] };
+    var dots=addDots();
+    fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'start', order:order, t:tok, lang:lang })})
+      .then(function(r){ return r.json() })
+      .then(function(j){
+        dots.remove();
+        if (!j || !j.ok) throw new Error('ctx');
+        TRK.ev('claim_open', lang);
+        CL.ctx = j; var items = j.items || [];
+        var hi = t.hi.replace('{n}', j.first_name ? ' '+j.first_name : '').replace('{o}', j.order || order);
+        var start = function(){ setTimeout(function(){ speak(intro, CL.hiText, function(){ caret.style.display='none'; CL.after() }) }, first && !reduce ? 900 : 0) };
+        if (items.length === 1){
+          CL.sel=[items[0].product_id]; CL.hiText = hi + t.one.replace('{p}', items[0].title);
+          CL.after = function(){ prodCard(items, false); CL.step='desc'; clComposer(true) };
+        } else if (items.length > 1){
+          CL.hiText = hi + t.many;
+          CL.after = function(){ prodCard(items, true, function(ids){
+            CL.sel = ids; var ti = titlesOf(ids);
+            clUser(ids.length ? ti.join('\n') : t.other);
+            clSay(ids.length===1 ? t.ask1.replace('{p}', ti[0]) : ids.length ? t.askN : t.askO);
+            CL.step='desc'; clComposer(true);
+          }) };
+        } else {
+          CL.hiText = hi + t.none; CL.after = function(){ CL.step='desc'; clComposer(true) };
+        }
+        CL.tr.push({who:'dewi', text:CL.hiText});
+        start();
+      })
+      .catch(function(){
+        dots.remove(); claim=false; tok=''; q.placeholder=T[lang].ph;
+        speak(intro, t.nolink, function(){ caret.style.display='none' }); clComposer(true);
+      });
+  }
+
   function render(first){
     if (staff) return enterStaff(first);
     var t=T[lang]; document.documentElement.lang = lang==='pt'?'pt-PT':lang;
     document.querySelectorAll('[data-i]').forEach(function(el){ var k=el.getAttribute('data-i'); if(k==='foot') el.innerHTML=t[k]; else el.textContent=t[k]; });
     document.querySelectorAll('[data-l]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-l')===lang) });
     q.placeholder=t.ph;
+    if (claim) return openClaim(first);
     var hi = order ? t.helloOrder.replace('{o}', order) : t.hello;
     log.innerHTML=''; chips.innerHTML='';
     newchat.textContent=t.newc; newchat.hidden=!history.length;
@@ -1476,6 +1740,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   function ask(text){
     text=text.trim(); if(!text) return;
     if (staff) return askStaff(text);
+    if (claim && CL){ if (CL.step==='desc' || CL.step==='photos') clAnswer(text); return; }
     var lm = matchLogin(text);
     if (lm) return staffLogin(lm, text);
     if (history.length && chatStale()) resetChat(true);
