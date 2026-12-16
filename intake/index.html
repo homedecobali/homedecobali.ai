@@ -455,6 +455,7 @@ dialog::backdrop{background:rgba(59,47,36,.55)}
     $('shopName').textContent = s ? s.name : 'Geen winkel gekozen';
     $('shopMeta').textContent = !s ? 'Kies de winkel' :
       (s.isNew ? 'nieuwe winkel, op deze plek' : ((m != null ? m + ' m · ' : '') + (s.area || 'Bali')));
+    drawCats();
     check();
   }
   function locate() {
@@ -573,11 +574,28 @@ dialog::backdrop{background:rgba(59,47,36,.55)}
   }
   function drawCats() {
     var s = $('cat'), keep = s.value;
+    var mine = (shop && shop.categories) || [];
     s.innerHTML = '<option value="">Kies een categorie</option>';
-    cats.forEach(function (c) {
-      var o = document.createElement('option'); o.value = c.name; o.textContent = c.name; s.appendChild(o);
-    });
+    var opt = function (c) {
+      var o = document.createElement('option'); o.value = c.name; o.textContent = c.name; return o;
+    };
+    var known = cats.filter(function (c) { return mine.indexOf(c.name) >= 0; })
+                    .sort(function (a, b) { return mine.indexOf(a.name) - mine.indexOf(b.name); });
+    if (known.length) {
+      var g1 = document.createElement('optgroup');
+      g1.label = 'Bij ' + (shop.name || 'deze winkel');
+      known.forEach(function (c) { g1.appendChild(opt(c)); });
+      s.appendChild(g1);
+      var g2 = document.createElement('optgroup');
+      g2.label = 'Alle categorieën';
+      cats.forEach(function (c) { if (mine.indexOf(c.name) < 0) g2.appendChild(opt(c)); });
+      s.appendChild(g2);
+    } else {
+      cats.forEach(function (c) { s.appendChild(opt(c)); });
+    }
     if (keep) s.value = keep;
+    // Levert deze winkel maar één soort, dan staat die meteen goed.
+    if (!keep && known.length === 1) { s.value = known[0].name; drawNext(); }
   }
   function peekSku() {
     var c = catOf($('cat').value);
