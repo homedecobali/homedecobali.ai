@@ -448,6 +448,49 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   try { var l0 = localStorage.getItem('hdbg_lang'); if (LANGS.indexOf(l0) !== -1) lang = l0 } catch (e) {}
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
+    ["DOA", "DOA", "DOA"],
+    ["Schademeldingen bij ontvangst: foto’s en details per melding", "Incidencias por daños en la entrega: fotos y detalles por incidencia", "Damage on arrival reports: photos and details per report"],
+    ["DOA · schade bij ontvangst", "DOA · daños en la entrega", "DOA · damaged on arrival"],
+    ["Zoek op RMA, ordernummer, klant of artikel", "Busca por RMA, pedido, cliente o artículo", "Search by RMA, order, customer or item"],
+    ["Schademeldingen", "Incidencias por daños", "Damage reports"],
+    ["Periode", "Periodo", "Period"],
+    ["Toon", "Mostrar", "Show"],
+    ["RMA-nummer", "Número RMA", "RMA number"],
+    ["Orderdatum", "Fecha del pedido", "Order date"],
+    ["Verzenddatum", "Fecha de envío", "Ship date"],
+    ["Kalenderdagen tussen verzenddatum en melding", "Días naturales entre la fecha de envío y la incidencia", "Calendar days between ship date and report"],
+    ["Dgn na verzending", "Días tras envío", "Days after shipping"],
+    ["Beschadigde artikelen", "Artículos dañados", "Damaged items"],
+    ["Meldingen ophalen…", "Cargando incidencias…", "Loading reports…"],
+    ["Geen schademeldingen gevonden.", "No se han encontrado incidencias.", "No damage reports found."],
+    ["Er zijn nog geen schademeldingen.", "Todavía no hay incidencias por daños.", "There are no damage reports yet."],
+    ["Alle artikelen tonen", "Mostrar todos los artículos", "Show all items"],
+    ["nieuw", "nueva", "new"],
+    ["afgehandeld", "resuelta", "resolved"],
+    ["Nieuw", "Nueva", "New"],
+    ["In behandeling", "En curso", "In progress"],
+    ["Afgehandeld", "Resuelta", "Resolved"],
+    ["Je hebt geen rechten voor dit onderdeel.", "No tienes permisos para esta sección.", "You do not have permission for this section."],
+    ["De meldingen konden niet worden opgehaald. Probeer het opnieuw.", "No se han podido cargar las incidencias. Inténtalo de nuevo.", "The reports could not be loaded. Please try again."],
+    ["Melding ophalen…", "Cargando incidencia…", "Loading report…"],
+    ["De melding kon niet worden opgehaald. Probeer het opnieuw.", "No se ha podido cargar la incidencia. Inténtalo de nuevo.", "The report could not be loaded. Please try again."],
+    ["Melding {0}", "Incidencia {0}", "Reported {0}"],
+    ["verzonden {0}", "enviado {0}", "shipped {0}"],
+    ["Status gezet door {0} op {1}", "Estado puesto por {0} el {1}", "Status set by {0} on {1}"],
+    ["Toelichting klant", "Explicación del cliente", "Customer note"],
+    ["Foto’s product", "Fotos del producto", "Product photos"],
+    ["Foto’s verpakking", "Fotos del embalaje", "Packaging photos"],
+    ["Product", "Producto", "Product"],
+    ["Verpakking", "Embalaje", "Packaging"],
+    ["Geen foto", "Sin foto", "No photo"],
+    ["Zelfde doos als artikel 1", "Misma caja que el artículo 1", "Same box as item 1"],
+    ["Foto-links zijn een uur geldig. Daarna de melding opnieuw openen.", "Los enlaces de las fotos valen una hora. Después, vuelve a abrir la incidencia.", "Photo links are valid for one hour. After that, open the report again."],
+    ["Order in Shopify", "Pedido en Shopify", "Order in Shopify"],
+    ["Mail klant", "Escribir al cliente", "Email customer"],
+    ["De status kon niet worden opgeslagen. Probeer het opnieuw.", "No se ha podido guardar el estado. Inténtalo de nuevo.", "The status could not be saved. Please try again."],
+    ["Status: {0}", "Estado: {0}", "Status: {0}"],
+    ["1 nieuwe schademelding", "1 incidencia nueva", "1 new damage report"],
+    ["{0} nieuwe schademeldingen", "{0} incidencias nuevas", "{0} new damage reports"],
     ["Foto vergroten", "Ampliar foto", "Enlarge photo"],
     ["Zelf bezorgd", "Entrega propia", "Delivered ourselves"],
     ["Heb je order {0} zelf bij de klant afgeleverd?", "¿Has entregado tú mismo el pedido {0} al cliente?", "Did you deliver order {0} to the customer yourself?"],
@@ -2179,6 +2222,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     { id:'ship', perm:'shipping', label:'Logistiek', tip:'Verzendetiket en pakbon printen, duplicaat verzendetiket of verzendbevestiging', items:[
       ['label','Backorders + etiketten','Alle onverzonden orders per dag, zoeken, etiket en pakbon printen'],
       ['track','Verzendingen volgen','Van verzendetiket tot aflevering en review; duplicaat verzendetiket, pakbon en verzendbevestiging'],
+      ['doa','DOA','Schademeldingen bij ontvangst: foto’s en details per melding'],
       ['help','Verzendprinter instellen','DYMO LabelWriter 5XL · 4 × 6 inch'] ] },
     { id:'price', perm:'labels', label:'Prijsetiketten', tip:'Prijsetiketten printen per SKU, reeks, collectie of zoekwoord (DYMO 450)', items:[
       ['sku','Per SKU','Eén artikelnummer'],
@@ -2699,10 +2743,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     if (!menu.items.some(function(it){ return it[0] === sub })) sub = menu.items[0][0];
     subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '" title="' + escH(T(it[2] || it[1])) + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + stab(it[1]) + '</a>' }).join('');
     if (menu.id === 'inv') invTodayCounts();
+    if (menu.id === 'ship') doaNewCount();
     var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = T(it[1]) });
     document.title = title + ' · HDB Gestión';
     window.scrollTo(0, 0);
     if (mod === 'ship' && sub === 'track') return viewTrack(title);
+    if (mod === 'ship' && sub === 'doa') return viewDoa(title);
     if (mod === 'ship') return sub === 'help' ? viewHelp(T('#help_ship'), T(menu.label)) : viewShip(sub, title);
     if (mod === 'price') return sub === 'help' ? viewPriceHelp() : viewPrice(sub, title);
     if (mod === 'inv') return viewInv(sub, title);
@@ -3325,6 +3371,180 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   }
 
   // ---- facturen
+  // ===================== DOA (16-12, Rick): Logistiek · DOA — schademeldingen bij ontvangst, webhook dewi-doa (HDB · CUSTSERV · DOA Beheer) =====================
+  // Lijst nieuwste eerst: RMA-nummer, order, orderdatum, verzenddatum (MRW-etiket), dagen tussen verzenddatum en melding, beschadigde artikelen (bij meer dan één uitklapbaar).
+  // Regel klikbaar (ook Enter) -> uitschuifpaneel rechts met schade per artikel, foto's product/verpakking (ondertekende links, 1 uur) en status.
+  var DOA_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-doa';
+  function doaPost(body){
+    body.token = staff ? staff.token : '';
+    return post(DOA_EP, body).then(function(j){
+      if (j._status === 401 || j.error === 'session'){ leaveStaff(T('Je sessie is verlopen. Log opnieuw in.')); throw new Error('session'); }
+      return j;
+    });
+  }
+  // bolletje achter DOA in het Logistiek-submenu: aantal meldingen met status Nieuw (60 s cache)
+  function drawDoaNew(n){
+    var a = document.querySelector('#subnav a[href="#/ship/doa"]'); if (!a || n == null) return;
+    var b = a.querySelector('.tcnt'); if (!b) { b = document.createElement('span'); a.appendChild(b); }
+    b.className = 'tcnt' + (n ? '' : ' z'); b.textContent = n;
+    var t = n === 1 ? T('1 nieuwe schademelding') : T('{0} nieuwe schademeldingen', n); b.title = t; b.setAttribute('aria-label', t);
+  }
+  function doaNewCount(force){
+    if (doaNewCount.n != null) drawDoaNew(doaNewCount.n);
+    if (!force && doaNewCount.n != null && Date.now() - doaNewCount.at < 60000) return;
+    if (doaNewCount.busy) return; doaNewCount.busy = true;
+    doaPost({ action:'list', per:5, page:1 }).then(function(j){ doaNewCount.busy = false; if (!j.ok) return; doaNewCount.n = +j['new'] || 0; doaNewCount.at = Date.now(); drawDoaNew(doaNewCount.n) })
+      .catch(function(){ doaNewCount.busy = false });
+  }
+  var DOA_ST = { nieuw:'Nieuw', in_behandeling:'In behandeling', afgehandeld:'Afgehandeld' };
+  function viewDoa(title){
+    if (!document.getElementById('doacss')) { var st = document.createElement('style'); st.id = 'doacss'; st.textContent =
+        '.doa-n{display:inline-block;min-width:26px;height:26px;padding:0 8px;margin-left:8px;border-radius:13px;background:var(--acc);color:#fff;font-size:14px;line-height:26px;text-align:center;vertical-align:middle}'
+      + '.doa-sub{font-size:14px;margin-top:8px}.work>.panel.doa-p{border-top-color:var(--acc)}'
+      + 'table.list.doa{min-width:820px}table.list.doa th.c,table.list.doa td.c{text-align:center}table.list.doa td{white-space:nowrap}table.list.doa td.ic{white-space:normal;max-width:380px}'
+      + 'table.doa tr.or{cursor:pointer}table.doa tr.or>td{transition:background .15s,color .15s,box-shadow .15s}'
+      + 'table.doa tr.or:hover>td,table.doa tr.or:focus-visible>td,table.doa tr.or.on>td{background:var(--acc-t);color:var(--acc)}'
+      + 'table.doa tr.or:hover>td:first-child,table.doa tr.or:focus-visible>td:first-child,table.doa tr.or.on>td:first-child{box-shadow:inset 4px 0 0 var(--acc)}table.doa tr.or:focus-visible{outline:none}'
+      + 'table.list.doa button.more{background:linear-gradient(180deg,#fff,#F3EBDD);color:var(--acc);border:1px solid #CDB99B;border-radius:12px;padding:1px 9px;min-height:26px;min-width:0;font-size:13px;margin-left:6px;box-shadow:inset 0 1px 0 #fff,0 1px 0 #D9C9AE;white-space:nowrap}'
+      + 'table.list.doa button.more:hover,table.list.doa button.more:focus-visible{background:var(--acc);color:#fff;border-color:var(--acc)}'
+      + '.doa .its{list-style:none;margin:8px 0 0;padding:8px 10px;background:#fff;border:1px solid var(--hdb-border);border-radius:8px;box-shadow:var(--in);font-size:14px;color:var(--hdb-text)}.doa .its li{padding:3px 0}'
+      + '.doa .tag.alert{margin-left:6px}.dg{display:inline-block;min-width:34px;padding:3px 8px;border-radius:12px;font-size:14px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.15)}'
+      + '.dg.d1{background:#6B7A3A}.dg.d2{background:#A4763F}.dg.d3{background:#C9772E}.dg.d4{background:#A33A22}.dg.dn{background:#B9AC98}'
+      + '.doa-bd{position:fixed;inset:0;background:rgba(59,47,36,.28);z-index:65}'
+      + '.doa-dr{position:fixed;top:0;right:0;bottom:0;width:min(600px,100vw);z-index:70;overflow-y:auto;background:var(--hdb-sand);padding:16px 18px 32px;box-shadow:-12px 0 32px rgba(59,47,36,.28);animation:doadr .22s ease-out}'
+      + '@keyframes doadr{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.doa-dr{animation:none}}'
+      + '.doa-dr .wcx{text-align:right;margin-bottom:10px}.doa-d{border-top:5px solid var(--acc)}.doa-d h2{margin-top:2px}.doa-d .dmeta{font-size:14px;margin:4px 0 6px}.doa-d .dmeta .tag{margin-right:8px}'
+      + '.doa-d .dmail{font-size:14px;margin:0 0 14px}.doa-d .dsts{margin:0 0 16px}'
+      + '.dit{background:#fff;border:1px solid var(--hdb-border);border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:var(--up)}'
+      + '.dit .dih{display:flex;gap:12px;align-items:center}.dit .dih img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}'
+      + '.dit .dsch{margin:10px 0;font-style:italic;color:var(--hdb-espresso);white-space:pre-line}.dit .dlab{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--hdb-brand);margin:8px 0 6px}'
+      + '.dit .phs{display:flex;flex-wrap:wrap;gap:8px}.dit .phs button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.15)}'
+      + '.dit .phs img{width:92px;height:92px;object-fit:cover;border-radius:8px;display:block}.dit .same{font-size:13px}'
+      + '.doa-d .dact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.doa-d .dact a.btn{text-decoration:none;display:inline-flex;align-items:center}'
+      + '.doa-d .tag{font-size:13px;padding:3px 9px;background:var(--hdb-soft);color:var(--hdb-brand);display:inline-block;border-radius:10px}.doa-d .tag.alert{background:#fff4e0;color:#8a2a1a;border:1px solid #f0d3a2}.doa-d .tag.done{background:var(--hdb-border);color:var(--hdb-espresso)}'
+      + '#pic img.doaz{max-width:92vw;max-height:80vh;width:auto;height:auto}';
+      document.head.appendChild(st); }
+    main.innerHTML = '<div data-m="ship"><div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(T('DOA · schade bij ontvangst')) + '</h1></div>'
+      + '<form class="wsearch" id="dsf" role="search"><input id="dsq" type="search" aria-label="' + T('Zoeken') + '" placeholder="' + T('Zoek op RMA, ordernummer, klant of artikel') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
+      + '<section class="panel wfun"><div class="pgrow"><h2>' + T('Schademeldingen') + ' <span class="doa-n" id="dcnt">…</span></h2>'
+      + '<div class="pills" id="dpp" role="group" aria-label="' + T('Periode') + '">'
+      + [['all','Alles'],['today','Vandaag'],['week','Deze week'],['month','Deze maand']].map(function(x, i){ return '<button type="button" class="pill" data-p="' + x[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(x[1]) + '</button>' }).join('')
+      + '</div></div><div class="ifrow" style="margin-top:12px"><form class="f" id="dr"><label class="il">' + T('Van') + '<input id="dd1" type="date"></label><label class="il">' + T('t/m') + '<input id="dd2" type="date"></label><button class="btn sec" type="submit">' + T('Toon') + '</button></form>'
+      + '<span class="grow"></span><span class="doa-sub hint" id="dst" role="status"></span><button type="button" class="btn sec" id="drf">' + T('Vernieuwen') + '</button></div></section>'
+      + '<div class="work"><section class="panel doa-p"><div class="tblw"><table class="list doa"><thead><tr>'
+      + '<th>' + T('RMA-nummer') + '</th><th>' + T('Order') + '</th><th>' + T('Orderdatum') + '</th><th>' + T('Verzenddatum') + '</th>'
+      + '<th class="c" title="' + escH(T('Kalenderdagen tussen verzenddatum en melding')) + '">' + T('Dgn na verzending') + '</th><th>' + T('Beschadigde artikelen') + '</th>'
+      + '</tr></thead><tbody id="dtb"><tr><td colspan="6" class="msgl">' + T('Meldingen ophalen…') + '</td></tr></tbody></table></div>'
+      + '<div class="pager pgbot" id="dpg" style="margin-top:16px"></div></section></div></div>';
+    var $ = function(i){ return document.getElementById(i) }, tb = $('dtb'), pg = $('dpg'), q = { period:'all', page:1, per:25 }, rows = [], total = 0, selId = null, dr = null, bd = null;
+    function day(d){ var t = d ? new Date(d) : null; return !t || isNaN(t) ? '–' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) }
+    function dcls(n){ return n == null ? 'dn' : n <= 2 ? 'd1' : n <= 4 ? 'd2' : n <= 7 ? 'd3' : 'd4' }
+    function draw(){
+      if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="msgl">' + T(q.q || q.period !== 'all' ? 'Geen schademeldingen gevonden.' : 'Er zijn nog geen schademeldingen.') + '</td></tr>'; pg.innerHTML = ''; return; }
+      tb.innerHTML = rows.map(function(r, i){
+        var it = r.it || [], first = it.length ? escH(it[0].t || '—') : '—';
+        var more = it.length > 1 ? '<button type="button" class="more" data-x="' + i + '" aria-expanded="false" title="' + escH(T('Alle artikelen tonen')) + '">+' + (it.length - 1) + ' <span aria-hidden="true">▸</span></button>'
+          + '<ul class="its" hidden>' + it.map(function(x){ return '<li>' + escH(x.t || '—') + '</li>' }).join('') + '</ul>' : '';
+        return '<tr class="or' + (r.id === selId ? ' on' : '') + '" data-i="' + i + '" tabindex="0">'
+          + '<td><b>' + escH(r.no) + '</b>' + (r.st === 'nieuw' ? '<span class="tag alert">' + T('nieuw') + '</span>' : r.st === 'afgehandeld' ? '<span class="tag done" style="margin-left:6px">' + T('afgehandeld') + '</span>' : '') + '</td>'
+          + '<td>' + escH(r.o || '–') + '</td><td>' + day(r.od) + '</td><td>' + day(r.sd) + '</td>'
+          + '<td class="c"><span class="dg ' + dcls(r.dg) + '">' + (r.dg == null ? '–' : r.dg) + '</span></td>'
+          + '<td class="ic">' + first + more + '</td></tr>';
+      }).join('');
+      var pages = Math.max(1, Math.ceil(total / q.per));
+      pg.innerHTML = pages > 1 ? '<span class="pginfo">' + T('{0}–{1} van {2}', (q.page - 1) * q.per + 1, Math.min(total, q.page * q.per), total) + '</span>'
+        + '<button type="button" class="pgb" data-p="' + (q.page - 1) + '"' + (q.page <= 1 ? ' disabled' : '') + '>‹ ' + T('Vorige') + '</button>'
+        + '<button type="button" class="pgb" data-p="' + (q.page + 1) + '"' + (q.page >= pages ? ' disabled' : '') + '>' + T('Volgende') + ' ›</button>' : '';
+      pg.querySelectorAll('.pgb').forEach(function(b){ b.onclick = function(){ var p = +b.getAttribute('data-p'); if (p >= 1 && p <= pages) { q.page = p; load(); } } });
+    }
+    function load(){
+      $('dst').textContent = T('Meldingen ophalen…');
+      doaPost(Object.assign({ action:'list' }, q)).then(function(j){
+        if (!document.body.contains(tb)) return;
+        if (!j.ok) { $('dst').textContent = ''; tb.innerHTML = '<tr><td colspan="6" class="msgl">' + T(j.error === 'perm' ? 'Je hebt geen rechten voor dit onderdeel.' : 'De meldingen konden niet worden opgehaald. Probeer het opnieuw.') + '</td></tr>'; return; }
+        rows = j.rows || []; total = +j.total || 0; $('dcnt').textContent = total;
+        $('dst').textContent = T('Bijgewerkt {0}', new Date().toLocaleTimeString(LOC(), { hour:'2-digit', minute:'2-digit' }));
+        doaNewCount.n = +j['new'] || 0; doaNewCount.at = Date.now(); drawDoaNew(doaNewCount.n);
+        draw();
+      }).catch(function(e){ if (String(e && e.message) !== 'session') { $('dst').textContent = ''; toast('Geen verbinding. Probeer het opnieuw.'); } });
+    }
+    function setPeriod(p){ q.period = p; q.page = 1; delete q.d1; delete q.d2; document.querySelectorAll('#dpp .pill').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-p') === p ? 'true' : 'false') }); }
+    document.querySelectorAll('#dpp .pill').forEach(function(b){ b.onclick = function(){ setPeriod(b.getAttribute('data-p')); $('dd1').value = $('dd2').value = ''; load(); } });
+    $('dr').onsubmit = function(e){ e.preventDefault(); var a = $('dd1').value, b = $('dd2').value || a; if (!a) { $('dd1').focus(); return; }
+      if (b < a) { toast(T('de begindatum ligt na de einddatum')); return; } setPeriod('range'); q.d1 = a; q.d2 = b; load(); };
+    $('dsf').onsubmit = function(e){ e.preventDefault(); q.q = $('dsq').value.trim(); q.page = 1; load(); };
+    $('drf').onclick = load;
+    tb.addEventListener('click', function(e){
+      var m = e.target.closest('button.more');
+      if (m) { e.stopPropagation(); var ul = m.parentNode.querySelector('.its'), o = ul.hidden; ul.hidden = !o; m.setAttribute('aria-expanded', o ? 'true' : 'false'); m.querySelector('span').textContent = o ? '▾' : '▸'; return; }
+      var tr = e.target.closest('tr.or'); if (tr) openClaim(rows[+tr.getAttribute('data-i')]);
+    });
+    tb.addEventListener('keydown', function(e){ if (e.key !== 'Enter' || e.target.closest('button')) return; var tr = e.target.closest('tr.or'); if (tr) { e.preventDefault(); openClaim(rows[+tr.getAttribute('data-i')]); } });
+    function closeClaim(){
+      if (dr) dr.remove(); if (bd) bd.remove(); dr = bd = null;
+      var back = selId != null && tb.querySelector('tr.or.on'); selId = null; tb.querySelectorAll('tr.or.on').forEach(function(t){ t.classList.remove('on') });
+      if (back) back.focus({ preventScroll:true });
+      document.removeEventListener('keydown', escClose); window.removeEventListener('hashchange', closeClaim);
+    }
+    function escClose(e){ if (e.key === 'Escape' && dr && !(pic && pic.open)) closeClaim() }
+    function openClaim(r){
+      if (!r) return; if (dr) { dr.remove(); bd.remove(); }
+      selId = r.id; tb.querySelectorAll('tr.or').forEach(function(t){ t.classList.toggle('on', rows[+t.getAttribute('data-i')] === r) });
+      bd = document.createElement('div'); bd.className = 'doa-bd'; bd.onclick = closeClaim;
+      dr = document.createElement('aside'); dr.className = 'doa-dr'; dr.setAttribute('data-m', 'ship'); dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', r.no); dr.tabIndex = -1;
+      dr.innerHTML = '<div class="wcx"><button type="button" class="btn sec" id="dx">' + T('Sluiten') + ' ×</button></div><section class="panel doa-d" id="ddd"><div class="kick">' + escH(r.no) + '</div><h2>' + escH(r.o || '') + '</h2><p class="msgl">' + T('Melding ophalen…') + '</p></section>';
+      document.body.appendChild(bd); document.body.appendChild(dr); dr.focus();
+      dr.querySelector('#dx').onclick = closeClaim;
+      document.addEventListener('keydown', escClose); window.addEventListener('hashchange', closeClaim);
+      var box = dr.querySelector('#ddd'), mine = dr;
+      doaPost({ action:'detail', id:r.id }).then(function(j){
+        if (dr !== mine) return;
+        if (!j.ok || !j.claim) { box.querySelector('.msgl').textContent = T('De melding kon niet worden opgehaald. Probeer het opnieuw.'); return; }
+        drawClaim(box, j.claim);
+      }).catch(function(e){ if (dr === mine && String(e && e.message) !== 'session') box.querySelector('.msgl').textContent = T('Geen verbinding. Probeer het opnieuw.'); });
+    }
+    function drawClaim(box, c){
+      var ph = c.photos || [], its = c.it || [];
+      function imgs(list, cap){ return list.map(function(x, n){ return '<button type="button" class="dz" data-u="' + escH(x.u) + '" data-cap="' + escH(cap + ' ' + (n + 1)) + '" aria-label="' + escH(T('Foto vergroten')) + '"><img src="' + escH(x.u) + '" alt="" loading="lazy"></button>' }).join('') }
+      box.innerHTML = '<div class="kick">' + escH(c.no) + '</div><h2>' + escH((c.o || '') + (c.n ? ' · ' + c.n : '')) + '</h2>'
+        + '<div class="dmeta"><span class="tag' + (c.st === 'nieuw' ? ' alert' : c.st === 'afgehandeld' ? ' done' : '') + '">' + escH(T(DOA_ST[c.st] || c.st)) + '</span>'
+        + [T('Melding {0}', day(c.d)), T('verzonden {0}', day(c.sd)), T('besteld {0}', day(c.od))].map(function(x){ return '<span style="white-space:nowrap">' + escH(x) + '</span>' }).join(' · ') + '</div>'
+        + (c.e ? '<p class="dmail">' + escH(c.e) + (c.l ? ' · ' + escH(String(c.l).toUpperCase()) : '') + '</p>' : '')
+        + (c.by && c.st !== 'nieuw' ? '<p class="hint" style="margin:0 0 12px">' + T('Status gezet door {0} op {1}', escH(c.by), day(c.at)) + '</p>' : '')
+        + '<div class="pills dsts" role="group" aria-label="' + T('Status') + '">' + Object.keys(DOA_ST).map(function(k){ return '<button type="button" class="pill" data-st="' + k + '" aria-pressed="' + (c.st === k ? 'true' : 'false') + '">' + T(DOA_ST[k]) + '</button>' }).join('') + '</div>'
+        + (c.desc ? '<div class="dit"><div class="dlab">' + T('Toelichting klant') + '</div><div class="dsch">' + escH(c.desc) + '</div></div>' : '')
+        + its.map(function(x, k){
+            var pp = ph.filter(function(f){ return f.p === k + 1 && f.k === 'prod' }), pb = ph.filter(function(f){ return f.p === k + 1 && f.k === 'box' });
+            return '<div class="dit"><div class="dih">' + (x.img ? '<img src="' + escH(x.img) + '" alt="">' : '') + '<b>' + (k + 1) + '. ' + escH(x.t || '—') + '</b></div>'
+              + (x.sch ? '<div class="dsch">“' + escH(x.sch) + '”</div>' : '')
+              + '<div class="dlab">' + T('Foto’s product') + '</div><div class="phs">' + (pp.length ? imgs(pp, T('Product')) : '<span class="same hint">' + T('Geen foto') + '</span>') + '</div>'
+              + '<div class="dlab">' + T('Foto’s verpakking') + '</div><div class="phs">' + (pb.length ? imgs(pb, T('Verpakking')) : '<span class="same hint">' + T(k ? 'Zelfde doos als artikel 1' : 'Geen foto') + '</span>') + '</div></div>';
+          }).join('')
+        + (ph.length ? '<p class="hint">' + T('Foto-links zijn een uur geldig. Daarna de melding opnieuw openen.') + '</p>' : '')
+        + '<div class="dact">' + (c.oid ? '<a class="btn sec" href="https://admin.shopify.com/store/c62tdp-kr/orders/' + encodeURIComponent(c.oid) + '" target="_blank" rel="noopener">' + T('Order in Shopify') + '</a>' : '')
+        + (c.e ? '<a class="btn sec" href="mailto:' + escH(c.e) + '?subject=' + encodeURIComponent(c.no + ' · ' + (c.o || '')) + '">' + T('Mail klant') + '</a>' : '') + '</div>';
+      box.querySelectorAll('.dsts .pill').forEach(function(b){ b.onclick = function(){
+        var s = b.getAttribute('data-st'); if (s === c.st) return;
+        box.querySelectorAll('.dsts .pill').forEach(function(x){ x.disabled = true });
+        doaPost({ action:'status', id:c.id, st:s }).then(function(j){
+          box.querySelectorAll('.dsts .pill').forEach(function(x){ x.disabled = false });
+          if (!j.ok) { toast(T('De status kon niet worden opgeslagen. Probeer het opnieuw.')); return; }
+          c.st = s; c.by = j.by; c.at = new Date().toISOString();
+          rows.forEach(function(r){ if (r.id === c.id) r.st = s }); draw(); drawClaim(box, c);
+          doaNewCount(true); toast(T('Status: {0}', T(DOA_ST[s])));
+        }).catch(function(e){ box.querySelectorAll('.dsts .pill').forEach(function(x){ x.disabled = false }); if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+      } });
+      box.querySelectorAll('button.dz').forEach(function(b){ b.onclick = function(){
+        if (pic.open) return; picFrom = b;
+        var img = new Image(); img.alt = ''; img.className = 'doaz'; img.src = b.getAttribute('data-u');
+        pic.className = ''; pic.innerHTML = '<button type="button" class="sx" aria-label="' + T('Sluiten') + '">×</button><p id="pict"></p>';
+        pic.querySelector('p').textContent = b.getAttribute('data-cap'); pic.insertBefore(img, pic.lastChild);
+        pic.showModal(); pic.focus();
+      } });
+    }
+    load();
+  }
+
   // ===================== Reviews (10-12, Rick): eigen reviewsysteem, webhook dewi-reviews (HDB · CUSTSERV · Reviews Beheer) =====================
   var REV_EP = 'https://homedecobali.app.n8n.cloud/webhook/dewi-reviews';
   function revPost(body){
