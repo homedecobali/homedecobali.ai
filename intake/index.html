@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HDB Intake · HomeDecoBali</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3B2F24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HDB Intake">
+<link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://homedecobali.app.n8n.cloud" crossorigin>
+<style>
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;size-adjust:92%;src:url(fonts/poppins-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+
+:root{
+  --hdb-sand:#EFE6D6;--hdb-cream:#FAF6EF;--hdb-border:#E2D6C2;--hdb-soft:#F3EBDD;
+  --hdb-brand:#7A5230;--hdb-copper:#A4763F;--hdb-espresso:#3B2F24;--hdb-text:#5C5245;
+  --hdb-footer-text:#D8CBB4;--hdb-white:#FFFFFF;
+  --hdb-font:Poppins,"Segoe UI",Arial,sans-serif;
+  --acc:#A4763F;--acc-t:#F5ECDD;--acc-l:#D9B98A;
+  --ok:#4E7A5E;--warn:#B4622F;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--hdb-sand);color:var(--hdb-text);font-family:var(--hdb-font);font-size:16px;line-height:1.45;
+     -webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hdb-copper);outline-offset:2px}
+.vh{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+
+/* ---------- kop, gelijk aan HDB Gestión ---------- */
+header.top{background:var(--hdb-espresso);color:var(--hdb-cream);position:sticky;top:0;z-index:30;
+           padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:760px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--hdb-cream);flex:1 1 auto}
+.brand .mk{width:40px;height:40px;display:block;flex:none}
+.brand .wm{display:flex;flex-direction:column;line-height:1;padding-left:12px;border-left:1px solid rgba(216,203,180,.35)}
+.brand .wm b{font-weight:400;font-size:21px;letter-spacing:3px}
+.brand .wm b i{font-style:italic;letter-spacing:.5px;color:var(--hdb-footer-text);margin-left:5px}
+.brand .wm small{margin-top:6px;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--hdb-copper)}
+.hbtn{background:transparent;border:1px solid rgba(216,203,180,.35);color:var(--hdb-cream);border-radius:9px;
+      padding:8px 12px;font-size:13px;min-height:40px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.hbtn:hover{background:#5C4633}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot.off{background:var(--warn)}
+.dot.busy{background:var(--acc-l);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- schaal ---------- */
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px calc(120px + var(--safe-b))}
+.card{background:var(--hdb-white);border:1px solid var(--hdb-border);border-radius:14px;padding:16px;margin-bottom:14px}
+.card > h2{margin:0 0 12px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--hdb-copper)}
+.row{display:flex;gap:10px}
+.row > *{flex:1 1 0;min-width:0}
+label.f{display:block;margin-bottom:12px}
+label.f:last-child{margin-bottom:0}
+label.f > span{display:block;font-size:13px;font-weight:500;color:var(--hdb-brand);margin-bottom:5px}
+input[type=text],input[type=number],input[type=password],select,textarea{
+  width:100%;background:var(--hdb-cream);border:1px solid var(--hdb-border);border-radius:10px;
+  padding:13px 14px;min-height:50px;appearance:none}
+textarea{min-height:88px;resize:vertical}
+select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A5230' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+       background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:40px}
+input:focus,select:focus,textarea:focus{border-color:var(--hdb-copper);background:var(--hdb-white)}
+.hint{font-size:12px;color:#8A8073;margin-top:5px}
+
+/* ---------- winkel ---------- */
+.shop{display:flex;align-items:center;gap:12px;background:var(--acc-t);border:1px solid var(--acc-l);border-radius:11px;padding:12px 14px}
+.shop .nm{flex:1 1 auto;min-width:0}
+.shop .nm b{display:block;font-weight:600;font-size:15px;color:var(--hdb-espresso);
+            overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop .nm small{font-size:12px;color:var(--hdb-brand)}
+.lnk{background:none;border:none;color:var(--hdb-brand);text-decoration:underline;padding:8px 2px;cursor:pointer;font-size:14px;min-height:40px}
+
+/* ---------- foto's ---------- */
+.ph{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ph .t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--hdb-soft);
+       border:1px solid var(--hdb-border)}
+.ph .t img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .t .x{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:none;
+          background:rgba(59,47,36,.78);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.ph .add{aspect-ratio:1;border:2px dashed var(--hdb-border);border-radius:10px;background:var(--hdb-cream);
+         color:var(--hdb-brand);font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ph .add:disabled{opacity:.4}
+.pcount{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.pcount .bar{flex:1 1 auto;height:5px;border-radius:3px;background:var(--hdb-soft);overflow:hidden}
+.pcount .bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.pcount b{color:var(--hdb-espresso)}
+
+/* ---------- prijsregel ---------- */
+.calc{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.calc span{background:var(--hdb-soft);border:1px solid var(--hdb-border);border-radius:8px;padding:5px 10px;font-size:12.5px}
+.calc span b{color:var(--hdb-espresso);font-weight:600}
+.warn{display:flex;gap:10px;align-items:flex-start;background:#F8E9DE;border:1px solid #E39A6A;border-radius:11px;
+      padding:12px 14px;margin-top:10px;font-size:14px;color:#8A3C12}
+.warn b{display:block;font-weight:600;margin-bottom:2px;color:#7A2E08}
+.tog{display:flex;align-items:center;gap:12px;background:var(--hdb-cream);border:1px solid var(--hdb-border);
+     border-radius:11px;padding:12px 14px;cursor:pointer;min-height:52px}
+.tog input{appearance:none;width:46px;height:28px;border-radius:14px;background:#D8CDBA;position:relative;
+           flex:none;transition:background .15s;margin:0;cursor:pointer}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+                  background:#fff;transition:transform .15s}
+.tog input:checked{background:var(--hdb-brand)}
+.tog input:checked::after{transform:translateX(18px)}
+.tog span{flex:1 1 auto;font-size:14.5px}
+.tog span small{display:block;color:#8A8073;font-size:12.5px}
+
+/* ---------- opslaan ---------- */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(239,230,214,.94);
+     backdrop-filter:blur(8px);border-top:1px solid var(--hdb-border);
+     padding:12px 16px calc(12px + var(--safe-b))}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.save{flex:1 1 auto;background:var(--hdb-brand);color:#fff;border:none;border-radius:12px;
+      padding:16px;font-size:17px;font-weight:600;cursor:pointer;min-height:56px}
+.save:disabled{background:#C9BBA7;color:#F6F1E8}
+.save:active:not(:disabled){background:var(--hdb-espresso)}
+.sku-next{font-size:12px;color:var(--hdb-brand);text-align:right;line-height:1.3;min-width:92px}
+.sku-next b{display:block;font-size:15px;font-weight:600;color:var(--hdb-espresso);letter-spacing:.5px}
+
+/* ---------- bevestiging ---------- */
+.done{position:fixed;inset:0;z-index:50;background:rgba(59,47,36,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.done .in{background:var(--hdb-white);border-radius:18px;padding:30px 24px;text-align:center;max-width:380px;width:100%}
+.done .ck{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:var(--acc-t);
+          display:flex;align-items:center;justify-content:center}
+.done .sk{font-size:30px;font-weight:600;letter-spacing:1px;color:var(--hdb-espresso);margin:0 0 4px}
+.done .mt{font-size:14px;color:var(--hdb-text);margin:0 0 22px}
+.done .next{display:block;width:100%;background:var(--hdb-brand);color:#fff;border:none;border-radius:12px;
+            padding:17px;font-size:17px;font-weight:600;cursor:pointer;min-height:58px}
+
+/* ---------- lijst / sheet ---------- */
+dialog{border:none;border-radius:16px 16px 0 0;padding:0;width:100%;max-width:760px;margin:auto auto 0;
+       background:var(--hdb-cream);max-height:86vh}
+dialog::backdrop{background:rgba(59,47,36,.55)}
+.sh-top{position:sticky;top:0;background:var(--hdb-cream);border-bottom:1px solid var(--hdb-border);
+        padding:16px;display:flex;align-items:center;gap:12px;z-index:2}
+.sh-top h3{margin:0;font-size:16px;font-weight:600;color:var(--hdb-espresso);flex:1 1 auto}
+.sh-bd{padding:16px;padding-bottom:calc(16px + var(--safe-b))}
+.pick{width:100%;text-align:left;background:var(--hdb-white);border:1px solid var(--hdb-border);border-radius:10px;
+      padding:13px 14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px}
+.pick:hover{border-color:var(--hdb-copper)}
+.pick b{font-weight:500;color:var(--hdb-espresso);flex:1 1 auto}
+.pick small{color:var(--hdb-brand);font-size:12.5px;flex:none}
+.q{background:var(--hdb-white);border:1px solid var(--hdb-border);border-radius:10px;padding:12px 14px;margin-bottom:8px;
+   display:flex;align-items:center;gap:12px}
+.q .qi{flex:1 1 auto;min-width:0}
+.q .qi b{display:block;font-weight:600;color:var(--hdb-espresso);letter-spacing:.5px}
+.q .qi small{font-size:12.5px;color:var(--hdb-text)}
+.pill{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;border-radius:20px;padding:4px 10px;flex:none}
+.pill.w{background:var(--acc-t);color:var(--hdb-brand)}
+.pill.o{background:#E7F0EA;color:var(--ok)}
+.pill.e{background:#F8E9DE;color:var(--warn)}
+
+/* ---------- toegang ---------- */
+.gate{max-width:420px;margin:12vh auto;padding:0 20px;text-align:center}
+.gate .mk{width:62px;height:62px;margin-bottom:18px}
+.gate h1{font-size:21px;font-weight:600;color:var(--hdb-espresso);margin:0 0 6px}
+.gate p{margin:0 0 20px;font-size:14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--safe-b));z-index:60;
+       background:var(--hdb-espresso);color:var(--hdb-cream);border-radius:10px;padding:11px 16px;font-size:14px;
+       max-width:88vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top" id="top" hidden>
+  <div class="in">
+    <span class="brand">
+      <svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 39L7.00 39.00Q2.75 32.44 9.48 28.15Z" fill="#A4763F"/><path d="M32 39L9.48 28.15Q8.55 20.61 16.41 19.45Z" fill="#D8CBB4"/><path d="M32 39L16.41 19.45Q18.98 12.42 26.44 14.63Z" fill="#A4763F"/><path d="M32 39L26.44 14.63Q32.00 9.50 37.56 14.63Z" fill="#D8CBB4"/><path d="M32 39L37.56 14.63Q45.02 12.42 47.59 19.45Z" fill="#A4763F"/><path d="M32 39L47.59 19.45Q55.45 20.61 54.52 28.15Z" fill="#D8CBB4"/><path d="M32 39L54.52 28.15Q61.25 32.44 57.00 39.00Z" fill="#A4763F"/><path d="M26.5 39h11l-3.2 17h-4.6z" fill="#FAF6EF"/><circle cx="32" cy="39" r="3.8" fill="#FAF6EF"/></svg>
+      <span class="wm"><b>HDB<i>Intake</i></b><small id="tagl">Bali · batch 2701</small></span>
+    </span>
+    <button type="button" class="hbtn" id="qbtn" aria-haspopup="dialog">
+      <span class="dot" id="dot"></span><span id="qtxt">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- toegangsscherm -->
+<section class="gate" id="gate" hidden>
+  <svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 39L7.00 39.00Q2.75 32.44 9.48 28.15Z" fill="#A4763F"/><path d="M32 39L9.48 28.15Q8.55 20.61 16.41 19.45Z" fill="#D8CBB4"/><path d="M32 39L16.41 19.45Q18.98 12.42 26.44 14.63Z" fill="#A4763F"/><path d="M32 39L26.44 14.63Q32.00 9.50 37.56 14.63Z" fill="#D8CBB4"/><path d="M32 39L37.56 14.63Q45.02 12.42 47.59 19.45Z" fill="#A4763F"/><path d="M32 39L47.59 19.45Q55.45 20.61 54.52 28.15Z" fill="#D8CBB4"/><path d="M32 39L54.52 28.15Q61.25 32.44 57.00 39.00Z" fill="#A4763F"/><path d="M26.5 39h11l-3.2 17h-4.6z" fill="#3B2F24"/><circle cx="32" cy="39" r="3.8" fill="#3B2F24"/></svg>
+  <h1>HDB Intake</h1>
+  <p>Vul de toegangscode in om de app aan dit toestel te koppelen.</p>
+  <label class="f"><span class="vh">Toegangscode</span>
+    <input type="password" id="gkey" autocomplete="one-time-code" inputmode="text" placeholder="Toegangscode"></label>
+  <button type="button" class="save" id="gok" style="width:100%">Koppelen</button>
+  <p class="hint" id="gerr" style="color:#B4622F;margin-top:12px"></p>
+</section>
+
+<!-- hoofdscherm -->
+<main class="wrap" id="app" hidden>
+
+  <div class="card">
+    <h2>Winkel</h2>
+    <div class="shop">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7A5230" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span class="nm"><b id="shopName">Locatie bepalen…</b><small id="shopMeta">GPS aan het zoeken</small></span>
+      <button type="button" class="lnk" id="shopChange">wijzigen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Foto's <span style="color:#8A8073;font-weight:400;letter-spacing:0;text-transform:none">· minimaal <span id="minPh">4</span></span></h2>
+    <div class="ph" id="phGrid"></div>
+    <input type="file" id="phInput" accept="image/*" capture="environment" multiple class="vh">
+    <div class="pcount"><span class="bar"><i id="phBar" style="width:0%"></i></span><b><span id="phNum">0</span>/<span id="phMin">4</span></b></div>
+  </div>
+
+  <div class="card">
+    <h2>Product</h2>
+    <label class="f"><span>Categorie</span>
+      <select id="cat"><option value="">Kies een categorie</option></select></label>
+    <label class="f"><span>Materiaal</span>
+      <select id="mat"><option value="">Kies het materiaal</option></select></label>
+    <label class="f" id="matOtherWrap" hidden><span>Welk materiaal?</span>
+      <input type="text" id="matOther" placeholder="bijv. kokosschelp met messing"></label>
+    <div class="warn" id="matWarn" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4622F" stroke-width="2" style="flex:none;margin-top:1px" aria-hidden="true"><path d="M12 9v5M12 17.5v.5"/><path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span><b>Dit materiaal koopt HDB niet in</b>Keramiek, klei, aardewerk, terracotta, porselein en steengoed breken onderweg. Leg het alleen vast als je het bewust toch meeneemt; het product blijft dan concept met de tag check-materiaal.</span>
+    </div>
+    <div class="row">
+      <label class="f"><span>Inkoopprijs (IDR)</span>
+        <input type="text" id="idr" inputmode="numeric" placeholder="350.000"></label>
+      <label class="f"><span>Aantal</span>
+        <input type="number" id="qty" inputmode="numeric" min="1" step="1" placeholder="6"></label>
+      <label class="f"><span>Min. afname</span>
+        <input type="number" id="moq" inputmode="numeric" min="1" step="1" placeholder="geen"></label>
+    </div>
+    <div class="calc" id="calc" hidden>
+      <span>kostprijs <b id="cEur">–</b></span>
+      <span>verkoop <b id="sEur">–</b></span>
+      <span>inkoop totaal <b id="tEur">–</b></span>
+    </div>
+    <label class="tog" style="margin-top:12px">
+      <input type="checkbox" id="pickup">
+      <span>Alleen afhalen<small>Te groot of te zwaar om te versturen</small></span>
+    </label>
+  </div>
+
+  <div class="card">
+    <h2>Maten</h2>
+    <div class="row">
+      <label class="f"><span>Breedte</span><input type="number" id="w" inputmode="decimal" placeholder="cm"></label>
+      <label class="f"><span>Diepte</span><input type="number" id="d" inputmode="decimal" placeholder="cm"></label>
+      <label class="f"><span>Hoogte</span><input type="number" id="h" inputmode="decimal" placeholder="cm"></label>
+    </div>
+    <div class="row">
+      <label class="f"><span>Diameter</span><input type="number" id="dia" inputmode="decimal" placeholder="cm"></label>
+      <label class="f"><span>In set</span><input type="number" id="setn" inputmode="numeric" min="1" step="1" placeholder="stuks"></label>
+      <label class="f"><span>Gewicht</span><input type="number" id="kg" inputmode="decimal" placeholder="kg"></label>
+    </div>
+    <p class="hint">Rond bij een vaas of schaal: alleen diameter en hoogte. Deze maten gaan rechtstreeks naar Medidas op de productpagina.</p>
+  </div>
+
+  <div class="card">
+    <h2>Notities</h2>
+    <label class="f"><span class="vh">Notities</span>
+      <textarea id="notes" placeholder="Materiaal, kleur, bijzonderheden. Begin met FOTO: voor een wens over de sfeerfoto."></textarea></label>
+    <button type="button" class="lnk" id="mic" hidden>Inspreken</button>
+  </div>
+
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <button type="button" class="save" id="save" disabled>Opslaan</button>
+    <span class="sku-next">volgende<b id="nextSku">–</b></span>
+  </div>
+</div>
+
+<div class="done" id="done" hidden role="alertdialog" aria-labelledby="doneSku">
+  <div class="in">
+    <span class="ck"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7A5230" stroke-width="2.4" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 7"/></svg></span>
+    <p class="sk" id="doneSku">–</p>
+    <p class="mt" id="doneMeta"></p>
+    <button type="button" class="next" id="doneNext">Volgend product</button>
+  </div>
+</div>
+
+<dialog id="sheet" aria-labelledby="shTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  /* HDB Intake (16-12-2026) — producten vastleggen bij de leverancier op Bali.
+     Werkt zonder bereik: alles gaat eerst naar IndexedDB, de upload loopt daarna vanzelf.
+     Backend: n8n CATALOG — webhook hdb-intake (bootstrap / reserve / submit / photo).
+     De toegangscode staat nooit in deze pagina; hij wordt per toestel gekoppeld. */
+
+  var EP = 'https://homedecobali.app.n8n.cloud/webhook/hdb-intake';
+  var DB_NAME = 'hdb-intake', DB_VER = 1;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var token = null, cfg = {}, cats = [], shops = [], blocks = {};
+  var photos = [];            // {idx, blob, url}
+  var here = null;            // {lat, lon, acc}
+  var shop = null;            // {id, name, area} of {name, isNew}
+  var syncing = false, pending = 0, failed = 0;
+
+  // ===================== opslag =====================
+  var db = null;
+  function open() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB_NAME, DB_VER);
+      r.onupgradeneeded = function () {
+        var d = r.result;
+        if (!d.objectStoreNames.contains('items')) {
+          var s = d.createObjectStore('items', { keyPath: 'client_uuid' });
+          s.createIndex('status', 'status');
+        }
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'k' });
+      };
+      r.onsuccess = function () { db = r.result; res(db); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function tx(store, mode) { return db.transaction(store, mode).objectStore(store); }
+  function put(store, val) {
+    return new Promise(function (res, rej) {
+      var q = tx(store, 'readwrite').put(val);
+      q.onsuccess = function () { res(val); }; q.onerror = function () { rej(q.error); };
+    });
+  }
+  function get(store, key) {
+    return new Promise(function (res, rej) {
+      var q = tx(store, 'readonly').get(key);
+      q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { rej(q.error); };
+    });
+  }
+  function all(store) {
+    return new Promise(function (res, rej) {
+      var q = tx(store, 'readonly').getAll();
+      q.onsuccess = function () { res(q.result || []); }; q.onerror = function () { rej(q.error); };
+    });
+  }
+  function del(store, key) {
+    return new Promise(function (res, rej) {
+      var q = tx(store, 'readwrite').delete(key);
+      q.onsuccess = function () { res(); }; q.onerror = function () { rej(q.error); };
+    });
+  }
+  function meta(k, v) { return v === undefined ? get('meta', k).then(function (r) { return r ? r.v : null; }) : put('meta', { k: k, v: v }); }
+
+  // ===================== hulp =====================
+  function uuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return 'x-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+  function toast(m, ms) {
+    var t = $('toast'); t.textContent = m; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, ms || 2600);
+  }
+  function nf(n) { return (n || 0).toLocaleString('nl-NL'); }
+  function eur(n) { return '€' + (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
+  function num(el) { var v = parseFloat(String(el.value).replace(',', '.')); return isNaN(v) ? null : v; }
+  function idrValue() { return parseInt(String($('idr').value).replace(/[^0-9]/g, ''), 10) || 0; }
+
+  function post(body) {
+    return fetch(EP, {
+      method: 'POST', mode: 'cors', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ token: token }, body))
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    });
+  }
+
+  // ===================== foto's =====================
+  function shrink(file) {
+    var maxPx = cfg.max_photo_px || 2048, q = cfg.jpeg_quality || 0.82;
+    var loader = window.createImageBitmap
+      ? createImageBitmap(file, { imageOrientation: 'from-image' })
+      : new Promise(function (res, rej) {
+          var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej;
+          i.src = URL.createObjectURL(file);
+        });
+    return loader.then(function (img) {
+      var w = img.width, h = img.height, s = Math.min(1, maxPx / Math.max(w, h));
+      var cw = Math.round(w * s), ch = Math.round(h * s);
+      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+      if (img.close) img.close();
+      return new Promise(function (res) { c.toBlob(function (b) { res(b || file); }, 'image/jpeg', q); });
+    }).catch(function () { return file; });
+  }
+
+  function addPhotos(files) {
+    var max = 8, room = max - photos.length;
+    var list = Array.prototype.slice.call(files, 0, Math.max(0, room));
+    if (!list.length) { toast('Maximaal ' + max + ' foto’s'); return; }
+    toast('Foto’s klaarzetten…', 1200);
+    var jobs = list.map(function (f) { return shrink(f); });
+    Promise.all(jobs).then(function (blobs) {
+      blobs.forEach(function (b) { photos.push({ blob: b, url: URL.createObjectURL(b) }); });
+      drawPhotos();
+    });
+  }
+
+  function drawPhotos() {
+    var g = $('phGrid'), min = cfg.min_photos || 4;
+    g.innerHTML = '';
+    photos.forEach(function (p, i) {
+      var t = document.createElement('div'); t.className = 't';
+      var im = document.createElement('img'); im.src = p.url; im.alt = 'Foto ' + (i + 1); t.appendChild(im);
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'x'; x.innerHTML = '&times;';
+      x.setAttribute('aria-label', 'Foto ' + (i + 1) + ' verwijderen');
+      x.onclick = function () { URL.revokeObjectURL(p.url); photos.splice(i, 1); drawPhotos(); };
+      t.appendChild(x); g.appendChild(t);
+    });
+    if (photos.length < 8) {
+      var a = document.createElement('button');
+      a.type = 'button'; a.className = 'add'; a.textContent = '+';
+      a.setAttribute('aria-label', 'Foto toevoegen');
+      a.onclick = function () { $('phInput').click(); };
+      g.appendChild(a);
+    }
+    $('phNum').textContent = photos.length;
+    $('phMin').textContent = min; $('minPh').textContent = min;
+    $('phBar').style.width = Math.min(100, (photos.length / min) * 100) + '%';
+    check();
+  }
+
+  // ===================== winkel =====================
+  function dist(a, b, c, d) {                       // meters, haversine
+    var R = 6371000, p = Math.PI / 180;
+    var x = Math.sin((c - a) * p / 2), y = Math.sin((d - b) * p / 2);
+    var q = x * x + Math.cos(a * p) * Math.cos(c * p) * y * y;
+    return Math.round(2 * R * Math.asin(Math.sqrt(q)));
+  }
+  function nearest() {
+    if (!here || !shops.length) return [];
+    return shops.map(function (s) { return { s: s, m: dist(here.lat, here.lon, s.lat, s.lon) }; })
+                .sort(function (a, b) { return a.m - b.m; });
+  }
+  function setShop(s, m) {
+    shop = s;
+    $('shopName').textContent = s ? s.name : 'Geen winkel gekozen';
+    $('shopMeta').textContent = !s ? 'Kies de winkel' :
+      (s.isNew ? 'nieuwe winkel, op deze plek' : ((m != null ? m + ' m · ' : '') + (s.area || 'Bali')));
+    check();
+  }
+  function locate() {
+    if (!navigator.geolocation) { $('shopMeta').textContent = 'Geen GPS op dit toestel'; return; }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      here = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
+      var n = nearest();
+      if (n.length && n[0].m <= (cfg.nearby_m || 150)) setShop(n[0].s, n[0].m);
+      else {
+        $('shopName').textContent = 'Geen winkel in de buurt';
+        $('shopMeta').textContent = n.length ? 'dichtstbij: ' + n[0].s.name + ' (' + nf(n[0].m) + ' m)' : 'kies of voeg toe';
+        shop = null; check();
+      }
+    }, function () {
+      $('shopName').textContent = 'Locatie niet gelukt';
+      $('shopMeta').textContent = 'Kies de winkel handmatig';
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  }
+
+  function sheet(title, build) {
+    var dlg = $('sheet');
+    dlg.innerHTML = '';
+    var top = document.createElement('div'); top.className = 'sh-top';
+    var h = document.createElement('h3'); h.id = 'shTitle'; h.textContent = title;
+    var cl = document.createElement('button'); cl.type = 'button'; cl.className = 'lnk'; cl.textContent = 'sluiten';
+    cl.onclick = function () { dlg.close(); };
+    top.appendChild(h); top.appendChild(cl);
+    var bd = document.createElement('div'); bd.className = 'sh-bd';
+    dlg.appendChild(top); dlg.appendChild(bd);
+    build(bd, function () { dlg.close(); });
+    dlg.showModal();
+  }
+
+  function pickShop() {
+    sheet('Winkel kiezen', function (bd, close) {
+      var n = nearest();
+      var mk = function (s, m) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
+        var nm = document.createElement('b'); nm.textContent = s.name;
+        var sm = document.createElement('small'); sm.textContent = m != null ? nf(m) + ' m' : (s.area || '');
+        b.appendChild(nm); b.appendChild(sm);
+        b.onclick = function () { setShop(s, m); close(); };
+        return b;
+      };
+      var nw = document.createElement('button');
+      nw.type = 'button'; nw.className = 'pick'; nw.style.borderColor = 'var(--hdb-copper)';
+      nw.innerHTML = '<b>Nieuwe winkel hier</b><small>op deze plek</small>';
+      nw.onclick = function () {
+        close();
+        setTimeout(function () {
+          sheet('Nieuwe winkel', function (b2, c2) {
+            var l = document.createElement('label'); l.className = 'f';
+            l.innerHTML = '<span>Naam van de winkel</span>';
+            var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'bijv. Sari Art Shop';
+            l.appendChild(inp);
+            var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'save'; ok.style.width = '100%';
+            ok.textContent = 'Opslaan en gebruiken';
+            ok.onclick = function () {
+              var v = inp.value.trim();
+              if (v.length < 2) { inp.focus(); return; }
+              if (!here) { toast('Nog geen GPS — even wachten'); return; }
+              setShop({ name: v, isNew: true, area: 'Bali', lat: here.lat, lon: here.lon }, null);
+              c2();
+            };
+            b2.appendChild(l); b2.appendChild(ok);
+            setTimeout(function () { inp.focus(); }, 80);
+          });
+        }, 140);
+      };
+      var zoek = document.createElement('label'); zoek.className = 'f';
+      zoek.innerHTML = '<span class="vh">Zoek op naam</span>';
+      var qi = document.createElement('input');
+      qi.type = 'text'; qi.placeholder = 'Zoek op naam…'; qi.autocapitalize = 'none'; qi.autocorrect = 'off';
+      zoek.appendChild(qi);
+      bd.appendChild(zoek);
+      bd.appendChild(nw);
+
+      var lijst = document.createElement('div');
+      bd.appendChild(lijst);
+
+      var base = n.length ? n : shops.map(function (s) { return { s: s, m: null }; });
+      function norm(t) {
+        return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      }
+      function render() {
+        var q = norm(qi.value.trim());
+        lijst.innerHTML = '';
+        var hits = base;
+        if (q) {
+          hits = base.filter(function (e) { return norm(e.s.name).indexOf(q) >= 0 || norm(e.s.area).indexOf(q) >= 0; })
+                     .sort(function (a, b) {
+                       var ab = norm(a.s.name).indexOf(q) === 0, bb = norm(b.s.name).indexOf(q) === 0;
+                       if (ab !== bb) return ab ? -1 : 1;
+                       return a.s.name.localeCompare(b.s.name);
+                     });
+        } else {
+          hits = base.slice(0, 40);
+        }
+        if (!hits.length) {
+          var e0 = document.createElement('p'); e0.className = 'hint';
+          e0.textContent = 'Geen winkel met die naam. Gebruik Nieuwe winkel hier.';
+          lijst.appendChild(e0); return;
+        }
+        hits.forEach(function (e) { lijst.appendChild(mk(e.s, e.m)); });
+      }
+      qi.addEventListener('input', render);
+      render();
+      setTimeout(function () { if (window.matchMedia('(min-width:700px)').matches) qi.focus(); }, 80);
+    });
+  }
+
+  // ===================== categorieen en SKU =====================
+  function catOf(name) {
+    for (var i = 0; i < cats.length; i++) if (cats[i].name === name) return cats[i];
+    return null;
+  }
+  function drawCats() {
+    var s = $('cat'), keep = s.value;
+    s.innerHTML = '<option value="">Kies een categorie</option>';
+    cats.forEach(function (c) {
+      var o = document.createElement('option'); o.value = c.name; o.textContent = c.name; s.appendChild(o);
+    });
+    if (keep) s.value = keep;
+  }
+  function peekSku() {
+    var c = catOf($('cat').value);
+    if (!c) return null;
+    var b = blocks[c.prefix] || [];
+    return b.length ? b[0] : null;
+  }
+  function takeSku() {
+    var c = catOf($('cat').value); if (!c) return null;
+    var b = blocks[c.prefix] || [];
+    if (!b.length) return null;
+    var sku = b.shift(); blocks[c.prefix] = b; meta('blocks', blocks);
+    drawNext(); topUp();
+    return sku;
+  }
+  function drawNext() {
+    var s = peekSku();
+    $('nextSku').textContent = s || '–';
+  }
+
+  // ===================== materiaal =====================
+  function drawMats() {
+    var s = $('mat'), keep = s.value;
+    var list = (cfg.materials || []).slice();
+    var bad = cfg.materials_forbidden || [];
+    s.innerHTML = '<option value="">Kies het materiaal</option>';
+    list.concat(bad).forEach(function (m) {
+      var o = document.createElement('option');
+      o.value = m;
+      o.textContent = bad.indexOf(m) >= 0 ? m + ' — niet inkopen' : m;
+      s.appendChild(o);
+    });
+    if (keep) s.value = keep;
+  }
+  function matValue() {
+    var v = $('mat').value;
+    if (v === 'Overig') return $('matOther').value.trim();
+    return v;
+  }
+  function matForbidden() {
+    var bad = cfg.materials_forbidden || [];
+    var v = matValue().toLowerCase();
+    if (!v) return false;
+    for (var i = 0; i < bad.length; i++) { if (v.indexOf(String(bad[i]).toLowerCase()) >= 0) return true; }
+    return false;
+  }
+  function onMat() {
+    $('matOtherWrap').hidden = ($('mat').value !== 'Overig');
+    $('matWarn').hidden = !matForbidden();
+    check();
+  }
+  function topUp() {
+    if (!navigator.onLine) return Promise.resolve();
+    var want = cfg.sku_block || 10;
+    var need = [];
+    cats.forEach(function (c) { if (need.indexOf(c.prefix) < 0 && (blocks[c.prefix] || []).length < Math.ceil(want / 2)) need.push(c.prefix); });
+    if (!need.length) return Promise.resolve();
+    return Promise.all(need.map(function (p) {
+      return post({ action: 'reserve', prefix: p, count: want }).then(function (j) {
+        if (j && j.ok && j.skus) blocks[p] = (blocks[p] || []).concat(j.skus);
+      }).catch(function () {});
+    })).then(function () { meta('blocks', blocks); drawNext(); });
+  }
+
+  // ===================== formulier =====================
+  function calc() {
+    var idr = idrValue(), q = parseInt($('qty').value, 10) || 0;
+    if (!idr) { $('calc').hidden = true; return; }
+    var cost = Math.round((idr * (cfg.surcharge || 1.7) / (cfg.rate || 20200)) * 100) / 100;
+    var step = cfg.round_to || 25;
+    var sell = Math.max(cfg.min_price || 25, Math.round(cost * (cfg.sell_multiplier || 6) / step) * step) - (cfg.round_minus || 1);
+    $('cEur').textContent = eur(cost);
+    $('sEur').textContent = eur(sell);
+    $('tEur').textContent = q ? eur(cost * q) + ' (' + q + '×)' : '–';
+    $('calc').hidden = false;
+  }
+  function check() {
+    var min = cfg.min_photos || 4;
+    var ok = !!$('cat').value && !!matValue() && photos.length >= min && idrValue() > 0 &&
+             (parseInt($('qty').value, 10) || 0) > 0 && !!shop && !!peekSku();
+    $('save').disabled = !ok;
+  }
+  function reset(keepShop) {
+    photos.forEach(function (p) { URL.revokeObjectURL(p.url); });
+    photos = [];
+    $('idr').value = ''; $('qty').value = ''; $('moq').value = '';
+    $('w').value = ''; $('d').value = ''; $('h').value = '';
+    $('dia').value = ''; $('setn').value = ''; $('kg').value = '';
+    $('notes').value = '';
+    $('mat').value = ''; $('matOther').value = '';
+    $('pickup').checked = false;
+    $('matOtherWrap').hidden = true; $('matWarn').hidden = true;
+    $('calc').hidden = true;
+    if (!keepShop) setShop(null, null);
+    drawPhotos(); drawNext();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function save() {
+    var sku = takeSku();
+    if (!sku) { toast('Geen SKU beschikbaar — ga even online'); return; }
+    var c = catOf($('cat').value);
+    var item = {
+      client_uuid: uuid(),
+      sku: sku, prefix: c.prefix, category: c.name, batch: cfg.batch || '2701',
+      supplier_id: shop && shop.id ? shop.id : null,
+      supplier_name: shop ? shop.name : null,
+      supplier_is_new: !!(shop && shop.isNew),
+      lat: here ? here.lat : (shop ? shop.lat : null),
+      lon: here ? here.lon : (shop ? shop.lon : null),
+      price_idr: idrValue(),
+      qty: parseInt($('qty').value, 10) || 0,
+      moq: parseInt($('moq').value, 10) || null,
+      width_cm: num($('w')), depth_cm: num($('d')), height_cm: num($('h')),
+      diameter_cm: num($('dia')), set_count: parseInt($('setn').value, 10) || null,
+      weight_kg: num($('kg')),
+      material_input: matValue() || null,
+      pickup_only: !!$('pickup').checked,
+      notes: $('notes').value.trim() || null,
+      photos_expected: photos.length,
+      blobs: photos.map(function (p, i) { return { idx: i, blob: p.blob }; }),
+      sent: false, up: [], status: 'wacht', tries: 0, err: null,
+      device_created_at: new Date().toISOString()
+    };
+    put('items', item).then(function () {
+      $('doneSku').textContent = sku;
+      $('doneMeta').textContent = c.name + ' · ' + item.qty + ' stuks · ' + nf(item.price_idr) + ' IDR' +
+                                  (shop ? ' · ' + shop.name : '');
+      $('done').hidden = false;
+      $('doneNext').focus();
+      reset(true);
+      refresh(); kick();
+    }).catch(function () { toast('Opslaan mislukt — probeer opnieuw'); });
+  }
+
+  // ===================== verzenden =====================
+  function b64(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result).split(',')[1]); };
+      r.onerror = rej; r.readAsDataURL(blob);
+    });
+  }
+
+  function sendItem(it) {
+    var chain = Promise.resolve();
+    if (!it.sent) {
+      chain = chain.then(function () {
+        return post({ action: 'submit', item: {
+          client_uuid: it.client_uuid, sku: it.sku, batch: it.batch, category: it.category,
+          supplier_id: it.supplier_id, supplier_name: it.supplier_name, supplier_is_new: it.supplier_is_new,
+          lat: it.lat, lon: it.lon, price_idr: it.price_idr, qty: it.qty, moq: it.moq,
+          width_cm: it.width_cm, depth_cm: it.depth_cm, height_cm: it.height_cm,
+          diameter_cm: it.diameter_cm, set_count: it.set_count, weight_kg: it.weight_kg,
+          material_input: it.material_input, pickup_only: it.pickup_only,
+          notes: it.notes, photos_expected: it.photos_expected, device_created_at: it.device_created_at
+        } });
+      }).then(function (j) {
+        if (!j || !j.ok) throw new Error(j && j.why ? j.why : 'submit');
+        it.sent = true; it.status = 'bezig'; return put('items', it);
+      });
+    }
+    (it.blobs || []).forEach(function (b) {
+      if (it.up.indexOf(b.idx) >= 0) return;
+      chain = chain.then(function () { return b64(b.blob); }).then(function (data) {
+        return post({ action: 'photo', client_uuid: it.client_uuid, sku: it.sku, idx: b.idx,
+                      filename: it.sku + '-' + (b.idx + 1) + '.jpg', data: data });
+      }).then(function (j) {
+        if (!j || !j.ok) throw new Error(j && j.why ? j.why : 'photo');
+        it.up.push(b.idx); return put('items', it);
+      });
+    });
+    return chain.then(function () {
+      it.status = 'verzonden'; it.blobs = []; it.err = null;      // ruimte vrijgeven
+      return put('items', it);
+    }).catch(function (e) {
+      it.tries = (it.tries || 0) + 1; it.err = String(e.message || e);
+      it.status = it.tries >= 6 ? 'fout' : 'wacht';
+      return put('items', it);
+    });
+  }
+
+  function kick() {
+    if (syncing || !navigator.onLine) { refresh(); return; }
+    syncing = true; dotState();
+    all('items').then(function (list) {
+      var todo = list.filter(function (i) { return i.status === 'wacht' || i.status === 'bezig'; })
+                     .sort(function (a, b) { return (a.tries || 0) - (b.tries || 0); });
+      return todo.reduce(function (p, it) { return p.then(function () { return sendItem(it); }); }, Promise.resolve());
+    }).then(function () {
+      return all('items');
+    }).then(function (list) {
+      // afgeronde items ouder dan een dag opruimen
+      var cut = Date.now() - 864e5;
+      return Promise.all(list.filter(function (i) {
+        return i.status === 'verzonden' && new Date(i.device_created_at).getTime() < cut;
+      }).map(function (i) { return del('items', i.client_uuid); }));
+    }).then(function () {
+      syncing = false; refresh(); topUp();
+    }).catch(function () { syncing = false; refresh(); });
+  }
+
+  function dotState() {
+    var d = $('dot');
+    d.className = 'dot' + (!navigator.onLine ? ' off' : (syncing ? ' busy' : (failed ? ' off' : '')));
+  }
+  function refresh() {
+    return all('items').then(function (list) {
+      pending = list.filter(function (i) { return i.status === 'wacht' || i.status === 'bezig'; }).length;
+      failed = list.filter(function (i) { return i.status === 'fout'; }).length;
+      $('qtxt').textContent = failed ? pending + '+' + failed : String(pending);
+      dotState();
+      return list;
+    });
+  }
+
+  function showQueue() {
+    refresh().then(function (list) {
+      sheet('Wachtrij', function (bd) {
+        var st = document.createElement('p'); st.className = 'hint'; st.style.margin = '0 0 12px';
+        st.textContent = (navigator.onLine ? 'Online' : 'Geen bereik') + ' · ' +
+                         pending + ' te verzenden · ' + failed + ' met een fout';
+        bd.appendChild(st);
+        if (!list.length) {
+          var e = document.createElement('p'); e.className = 'hint';
+          e.textContent = 'Alles is verzonden. Nieuwe producten verschijnen hier zolang ze nog onderweg zijn.';
+          bd.appendChild(e); return;
+        }
+        list.sort(function (a, b) { return b.device_created_at < a.device_created_at ? -1 : 1; })
+            .forEach(function (i) {
+          var r = document.createElement('div'); r.className = 'q';
+          var inf = document.createElement('span'); inf.className = 'qi';
+          var b = document.createElement('b'); b.textContent = i.sku;
+          var s = document.createElement('small');
+          s.textContent = i.category + ' · ' + (i.up || []).length + '/' + i.photos_expected + ' foto’s' +
+                          (i.err ? ' · ' + i.err : '');
+          inf.appendChild(b); inf.appendChild(s);
+          var p = document.createElement('span');
+          p.className = 'pill ' + (i.status === 'verzonden' ? 'o' : (i.status === 'fout' ? 'e' : 'w'));
+          p.textContent = i.status;
+          r.appendChild(inf); r.appendChild(p);
+          bd.appendChild(r);
+        });
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'save'; btn.style.width = '100%'; btn.style.marginTop = '10px';
+        btn.textContent = 'Nu opnieuw proberen';
+        btn.onclick = function () {
+          all('items').then(function (l) {
+            return Promise.all(l.filter(function (i) { return i.status === 'fout'; })
+                                .map(function (i) { i.tries = 0; i.status = 'wacht'; return put('items', i); }));
+          }).then(function () { $('sheet').close(); kick(); toast('Opnieuw aan het verzenden…'); });
+        };
+        bd.appendChild(btn);
+      });
+    });
+  }
+
+  // ===================== start =====================
+  function boot() {
+    return post({ action: 'bootstrap' }).then(function (j) {
+      if (!j || !j.ok) throw new Error(j && j.why === 'auth' ? 'auth' : 'bootstrap');
+      cfg = j.config || {}; cats = (j.categories && j.categories.items) || []; shops = j.suppliers || [];
+      return Promise.all([meta('cfg', cfg), meta('cats', cats), meta('shops', shops)]);
+    });
+  }
+
+  function start() {
+    $('gate').hidden = true; $('top').hidden = false; $('app').hidden = false; $('bar').hidden = false;
+    $('tagl').textContent = 'Bali · batch ' + (cfg.batch || '2701');
+    drawCats(); drawMats(); drawPhotos(); drawNext(); refresh();
+    locate();
+    if (navigator.onLine) topUp().then(drawNext);
+    kick();
+    setInterval(function () { if (navigator.onLine) kick(); }, 45000);
+  }
+
+  function gate(msg) {
+    $('gate').hidden = false; $('top').hidden = true; $('app').hidden = true; $('bar').hidden = true;
+    if (msg) $('gerr').textContent = msg;
+    $('gkey').focus();
+  }
+
+  // koppelen
+  $('gok').onclick = function () {
+    var v = $('gkey').value.trim();
+    if (!v) { $('gkey').focus(); return; }
+    $('gerr').textContent = ''; $('gok').disabled = true; $('gok').textContent = 'Controleren…';
+    token = v;
+    boot().then(function () {
+      return meta('token', v);
+    }).then(function () {
+      $('gok').disabled = false; $('gok').textContent = 'Koppelen';
+      start();
+    }).catch(function (e) {
+      token = null; $('gok').disabled = false; $('gok').textContent = 'Koppelen';
+      $('gerr').textContent = String(e.message) === 'auth' ? 'Die code klopt niet.' : 'Geen verbinding. Probeer het opnieuw.';
+    });
+  };
+  $('gkey').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('gok').click(); });
+
+  // bediening
+  $('phInput').addEventListener('change', function (e) { addPhotos(e.target.files); e.target.value = ''; });
+  $('shopChange').onclick = pickShop;
+  $('qbtn').onclick = showQueue;
+  $('cat').addEventListener('change', function () { drawNext(); check(); });
+  $('mat').addEventListener('change', onMat);
+  $('matOther').addEventListener('input', onMat);
+  $('moq').addEventListener('input', check);
+  $('dia').addEventListener('input', check);
+  $('idr').addEventListener('input', function () {
+    var v = idrValue(); this.value = v ? nf(v) : ''; calc(); check();
+  });
+  $('qty').addEventListener('input', function () { calc(); check(); });
+  $('save').onclick = save;
+  $('doneNext').onclick = function () { $('done').hidden = true; $('cat').focus(); };
+  window.addEventListener('online', function () { dotState(); kick(); });
+  window.addEventListener('offline', dotState);
+
+  // inspreken bij de notities
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    $('mic').hidden = false;
+    $('mic').onclick = function () {
+      var r = new SR(); r.lang = 'nl-NL'; r.interimResults = false;
+      $('mic').textContent = 'Luisteren…';
+      r.onresult = function (e) {
+        var t = e.results[0][0].transcript;
+        $('notes').value = ($('notes').value ? $('notes').value + ' ' : '') + t;
+      };
+      r.onend = function () { $('mic').textContent = 'Inspreken'; };
+      r.onerror = function () { $('mic').textContent = 'Inspreken'; toast('Inspreken lukte niet'); };
+      r.start();
+    };
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  open().then(function () {
+    // toegangscode uit de link overnemen en meteen uit de adresbalk halen
+    var m = /[#&]k=([^&]+)/.exec(location.hash || '');
+    if (m) {
+      history.replaceState(null, '', location.pathname);
+      token = decodeURIComponent(m[1]);
+      return meta('token', token);
+    }
+    return meta('token').then(function (t) { token = t; });
+  }).then(function () {
+    return Promise.all([meta('cfg'), meta('cats'), meta('shops'), meta('blocks')]);
+  }).then(function (r) {
+    cfg = r[0] || {}; cats = r[1] || []; shops = r[2] || []; blocks = r[3] || {};
+    if (!token) { gate(); return; }
+    if (cats.length) { start(); if (navigator.onLine) boot().then(function () { drawCats(); drawMats(); }).catch(function () {}); return; }
+    if (!navigator.onLine) { gate('Eerst eenmalig met bereik koppelen.'); return; }
+    return boot().then(start).catch(function (e) {
+      gate(String(e.message) === 'auth' ? 'Die code klopt niet meer.' : 'Geen verbinding.');
+    });
+  }).catch(function () { gate('De app kon niet starten.'); });
+})();
+</script>
+</body>
+</html>

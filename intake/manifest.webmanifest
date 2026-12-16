@@ -1,0 +1,17 @@
+{
+  "name": "HDB Intake",
+  "short_name": "HDB Intake",
+  "description": "Producten vastleggen bij de leverancier op Bali",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFE6D6",
+  "theme_color": "#3B2F24",
+  "lang": "nl",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
