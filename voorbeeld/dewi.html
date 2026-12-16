@@ -986,7 +986,17 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       + '@page{size:88.9mm 35.56mm;margin:0}html,body{margin:0;padding:0;background:#fff;height:auto}'
       + css + '.lbl{height:33.8mm;page-break-inside:avoid;break-inside:avoid;page-break-after:always;break-after:page}'
       + '.lbl:last-child{page-break-after:auto;break-after:auto}'
-      + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>' + pages.join('') + '</body></html>';
+      + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>' + pages.join('') + '<script>
+/* VOORBEELD: met &demo=1 vult de pagina zelf drie voorbeeldfoto's in zodra Dewi om foto's vraagt */
+(function(){ if(!/[?&]demo=1/.test(location.search)) return;
+ var U=['https://cdn.shopify.com/s/files/1/0972/0568/2502/files/ECNkUnK0_UT53Tmar0GgW_7oH4bI7f.png?v=1785565696&width=900',
+        'https://cdn.shopify.com/s/files/1/0972/0568/2502/files/rn-image_picker_lib_temp_d0b5534e-4d01-48e1-9b06-35419cca35da.png?v=1785416173&width=900'];
+ var done=false; new MutationObserver(function(){ var i=document.querySelector('.clm input[type=file]'); if(!i||done) return; done=true;
+  setTimeout(function(){ Promise.all(U.map(function(u,k){ return fetch(u).then(function(r){return r.blob()}).then(function(b){ return new File([b],'foto'+k+'.png',{type:b.type||'image/png'}) }) }))
+   .then(function(fs){ var dt=new DataTransfer(); fs.forEach(function(f){dt.items.add(f)}); i.files=dt.files; i.dispatchEvent(new Event('change')) }) },1500);
+ }).observe(document.documentElement,{childList:true,subtree:true}); })();
+</script>
+</body></html>';
     var fr = document.createElement('iframe');
     fr.setAttribute('aria-hidden','true');
     fr.style.cssText = 'position:fixed;right:0;bottom:0;width:89mm;height:36mm;border:0;opacity:0;pointer-events:none';
