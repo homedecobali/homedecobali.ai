@@ -1655,11 +1655,12 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       .catch(function(){ dots.remove(); clSay(t.fail);
         chips.innerHTML=''; var b=document.createElement('button'); b.type='button'; b.textContent=t.retry; b.onclick=function(){ chips.innerHTML=''; clSubmit() }; chips.appendChild(b) });
   }
-  function openClaim(first){
+  function openClaim(first, keep, pre){
     var t=claimT();
-    chips.innerHTML=''; log.innerHTML=''; newchat.hidden=true; intro.textContent=''; caret.style.display='';
+    chips.innerHTML=''; newchat.hidden=true;
+    if (!keep){ log.innerHTML=''; intro.textContent=''; caret.style.display='' }
     q.placeholder=t.ph; clComposer(false);
-    CL = { ctx:null, step:'load', sel:[], det:[], photos:[], same:{}, tr:[], di:0, pi:0 };
+    CL = { ctx:null, step:'load', sel:[], det:[], photos:[], same:{}, tr:(pre||[]).slice(), di:0, pi:0 };
     var dots=addDots();
     fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'start', order:order, t:tok, lang:lang })})
       .then(function(r){ return r.json() })
@@ -1670,18 +1671,92 @@ body.staff .chips button.alt{background:var(--hdb-white)}
         CL.ctx = j;
         var hi = t.hi.replace('{n}', j.first_name ? ' '+j.first_name : '').replace('{o}', j.order || order);
         CL.tr.push({who:'dewi', text:hi});
-        setTimeout(function(){ speak(intro, hi, function(){ caret.style.display='none';
-          prodCard(j.items, function(ids){
+        var pick = function(){ prodCard(j.items, function(ids){
             CL.sel=ids;
             clUser(ids.map(function(id){ return (j.items.filter(function(x){ return x.product_id===id })[0]||{}).title }).join('\n'));
             CL.di=0; clAskDesc();
-          });
-        }) }, first && !reduce ? 900 : 0);
+          }) };
+        if (keep){ addDewi(hi, false); pick(); return; }
+        setTimeout(function(){ speak(intro, hi, function(){ caret.style.display='none'; pick() }) }, first && !reduce ? 900 : 0);
       })
       .catch(function(){
-        dots.remove(); claim=false; tok=''; q.placeholder=T[lang].ph;
-        speak(intro, t.nolink, function(){ caret.style.display='none' }); clComposer(true);
+        dots.remove(); claim=false; tok=''; q.placeholder=T[lang].ph; CL=null;
+        if (keep) addDewi(t.nolink, true); else speak(intro, t.nolink, function(){ caret.style.display='none' });
+        clComposer(true);
       });
+  }
+
+
+  // =====================================================================
+  // 16-12 (Rick): schademelding ook vanuit Dewi zelf (menu Soporte), zonder link uit de verzendbevestiging.
+  // Klant meldt schade -> Dewi vraagt ordernummer + e-mail van de bestelling -> webhook dewi-claim action 'lookup'
+  // (rpc hdb_claim_lookup: order + e-mail moeten kloppen, alleen verzonden orders, max 6 fouten/uur) -> sleutel ->
+  // dezelfde strakke DOA-flow (openClaim) in hetzelfde venster.
+  // =====================================================================
+  var LKT = {
+    es:{start:'Vaya, cuánto lo siento. Vamos a dar el aviso de daños ahora mismo, paso a paso.\n\n¿Cuál es tu **número de pedido**? Lo encuentras en el email de confirmación (por ejemplo HDB26-1234).',
+      email:'Gracias. ¿Con qué **email** hiciste el pedido {o}?', badOrder:'No reconozco ese número de pedido. Escríbelo como en tu email de confirmación, por ejemplo HDB26-1234.',
+      badEmail:'Eso no parece un email. ¿Con qué email hiciste el pedido?', nomatch:'No encuentro un pedido enviado con ese número y ese email. Revisa los dos datos, por favor. ¿Cuál es tu número de pedido?',
+      give:'No consigo encontrar tu pedido. Escríbenos a support@homedecobali.com con tu número de pedido y fotos del producto y del embalaje, y te ayudamos enseguida.',
+      other:'Era otra pregunta', back:'De acuerdo. ¿En qué más te puedo ayudar?', phO:'Número de pedido, p. ej. HDB26-1234', phE:'Email del pedido', chip:'Mi pedido ha llegado dañado'},
+    pt:{start:'Lamento muito. Vamos registar a comunicação de danos agora mesmo, passo a passo.\n\nQual é o teu **número de encomenda**? Encontras no email de confirmação (por exemplo HDB26-1234).',
+      email:'Obrigada. Com que **email** fizeste a encomenda {o}?', badOrder:'Não reconheço esse número de encomenda. Escreve-o como no email de confirmação, por exemplo HDB26-1234.',
+      badEmail:'Isso não parece um email. Com que email fizeste a encomenda?', nomatch:'Não encontro uma encomenda enviada com esse número e esse email. Verifica os dois dados, por favor. Qual é o teu número de encomenda?',
+      give:'Não consigo encontrar a tua encomenda. Escreve-nos para support@homedecobali.com com o número da encomenda e fotos do artigo e da embalagem, e ajudamos-te já.',
+      other:'Era outra pergunta', back:'Muito bem. Em que mais te posso ajudar?', phO:'Número da encomenda, p. ex. HDB26-1234', phE:'Email da encomenda', chip:'A minha encomenda chegou danificada'},
+    en:{start:"I'm so sorry. Let's report the damage right now, step by step.\n\nWhat is your **order number**? You'll find it in your confirmation email (for example HDB26-1234).",
+      email:'Thank you. Which **email** did you use for order {o}?', badOrder:"I don't recognise that order number. Please type it as in your confirmation email, for example HDB26-1234.",
+      badEmail:"That doesn't look like an email address. Which email did you use for the order?", nomatch:"I can't find a shipped order with that number and email. Please check both. What is your order number?",
+      give:"I can't find your order. Please email support@homedecobali.com with your order number and photos of the item and the packaging, and we'll help you right away.",
+      other:'It was another question', back:'All right. What else can I help you with?', phO:'Order number, e.g. HDB26-1234', phE:'Order email', chip:'My order arrived damaged'}
+  };
+  var LK = null;
+  var DMG = /(da[ñn]ad|\broto|\brota|\brotos|\brotas|romp|quebrad|rajad|golpead|aplastad|abollad|astillad|desconchad|danificad|estragad|partid[oa]s?\b|amolgad|broken|damaged|cracked|smashed|shattered)/i;
+  var RCV = /(lleg|recib|vino|venido|entreg|paquete|pedido|caja|cheg|receb|encomenda|embalagem|caixa|arriv|receiv|came|deliver|parcel|package|order|box|\bmi\b|\bmis\b|\bmeu\b|\bminha\b|\bmy\b)/i;
+  function isDamage(text){ return DMG.test(text) && RCV.test(text) }
+  function lkT(){ return LKT[lang] || LKT.es }
+  function lkChips(){
+    chips.innerHTML=''; var b=document.createElement('button'); b.type='button'; b.textContent=lkT().other;
+    b.onclick=function(){ var first=LK && LK.first; LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph;
+      if (first){ ask(first, true) } else addDewi(lkT().back, true) };
+    chips.appendChild(b);
+  }
+  function startDamage(text){
+    chips.innerHTML=''; newchat.hidden=false; addUser(text); q.value=''; TRK.ev('claim_soporte', lang);
+    var pre=[{who:'klant', text:text}];
+    if (tok && order){ claim=true; return openClaim(false, true, pre) }
+    LK = { step:'order', order:'', fails:0, first:text, tr:pre };
+    var sm = order && String(order).toUpperCase().replace(/\s+/g,'').match(/^#?(HDB\d{2})-?(\d{3,6})$/);
+    if (sm){ LK.order='#'+sm[1]+'-'+sm[2]; LK.step='email'; lkSay(lkT().start.split('\n\n')[0]+'\n\n'+lkT().email.replace('{o}', LK.order)); q.placeholder=lkT().phE }
+    else { lkSay(lkT().start); q.placeholder=lkT().phO }
+    lkChips(); setTimeout(function(){ try{ q.focus() }catch(e){} }, 50);
+  }
+  function lkSay(text){ LK.tr.push({who:'dewi', text:text.replace(/\*\*/g,'')}); addDewi(text, true) }
+  function lkAnswer(text){
+    var t=lkT(); addUser(text); q.value=''; LK.tr.push({who:'klant', text:text});
+    if (LK.step==='order'){
+      var m=String(text).toUpperCase().replace(/\s+/g,'').match(/#?(HDB\d{2})-?(\d{3,6})/);
+      if (!m){ lkSay(t.badOrder); return }
+      LK.order='#'+m[1]+'-'+m[2]; LK.step='email'; q.placeholder=t.phE; lkSay(t.email.replace('{o}', LK.order)); return;
+    }
+    if (LK.step==='email'){
+      var em=String(text).trim().toLowerCase().match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/);
+      if (!em){ lkSay(t.badEmail); return }
+      LK.step='wait'; send.disabled=true; chips.innerHTML=''; var dots=addDots();
+      fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'lookup', order:LK.order, email:em[0], lang:lang })})
+        .then(function(r){ return r.json().catch(function(){ return {ok:false} }) })
+        .then(function(j){
+          dots.remove(); send.disabled=false;
+          if (j && j.ok && j.t){
+            order=j.order||LK.order; tok=j.t; claim=true; var pre=LK.tr; LK=null; chips.innerHTML='';
+            return openClaim(false, true, pre);
+          }
+          LK.fails++;
+          if (LK.fails>=3 || (j && j.error==='limit')){ lkSay(t.give); LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph; return }
+          LK.step='order'; LK.order=''; q.placeholder=t.phO; lkSay(t.nomatch); lkChips();
+        })
+        .catch(function(){ dots.remove(); send.disabled=false; lkSay(t.give); LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph });
+    }
   }
 
   function render(first){
@@ -1695,7 +1770,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     log.innerHTML=''; chips.innerHTML='';
     newchat.textContent=t.newc; newchat.hidden=!history.length;
     history.forEach(function(m){ if (m.hidden) return; if (m.card){ addStatusCard(m.card); if (m.followup) addDewi(m.followup,false); return; } m.role==='user' ? addUser(m.content) : addDewi(m.content,false) });
-    var showChips = function(){ if (staff) return; caret.style.display='none'; if(!history.length && !order) t.chips.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c; b.onclick=function(){ ask(c) }; chips.appendChild(b) }) };
+    var showChips = function(){ if (staff) return; caret.style.display='none'; if(!history.length && !order) t.chips.concat([lkT().chip]).forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c; b.onclick=function(){ ask(c) }; chips.appendChild(b) }) };
     caret.style.display='';
     if (history.length && first){ intro.innerHTML=md(hi); showChips(); return; }
     intro.textContent='';
@@ -1728,14 +1803,16 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       .catch(function(){ dots.remove(); tok=''; speak(intro, t.helloOrder.replace('{o}', order), function(){ caret.style.display='none' }) })
       .then(function(){ send.disabled=false });
   }
-  function ask(text){
+  function ask(text, noDamage){
     text=text.trim(); if(!text) return;
     if (staff) return askStaff(text);
     if (claim && CL){ if (CL.step==='desc') clAnswer(text); return; }
+    if (LK){ if (LK.step!=='wait') lkAnswer(text); return; }
     var lm = matchLogin(text);
     if (lm) return staffLogin(lm, text);
+    if (!noDamage && (text===lkT().chip || isDamage(text))) return startDamage(text);
     if (history.length && chatStale()) resetChat(true);
-    chips.innerHTML=''; newchat.hidden=false; addUser(text); TRK.ev('chat_msg', lang); touchChat();
+    chips.innerHTML=''; newchat.hidden=false; if (!noDamage) addUser(text); TRK.ev('chat_msg', lang); touchChat();
     var outgoing = history.concat([{role:'user', content:(order && !history.length) ? ('[Pedido '+order+'] '+text) : text}]);
     history.push({role:'user', content:text});
     send.disabled=true; q.value='';
