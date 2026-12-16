@@ -81,6 +81,6 @@ Knop **"¿Algún problema con tu pedido?"** in de verzendbevestiging (HDB · OFF
 | geen schadewoord | vraagt "is het beschadigd aangekomen?" ja → foto's verplicht · nee → foto's optioneel |
 | versturen | n8n **HDB · CUSTSERV · Dewi Schademelding** `TiV9dULKywnuuIiG` (`POST /webhook/dewi-claim`, acties `start`/`submit`) |
 
-Backend: Supabase `hdb_claims` (meldnummer `INC-<jj>-<ordernr>-<n>`), privé-bucket `hdb-claims` (foto's), RPC's `hdb_claim_context` / `hdb_claim_create` / `hdb_claim_finish` (alleen service_role).
+Backend: Supabase `hdb_claims` (meldnummer `RMA-<jj>-<ordernr>-<n>`), privé-bucket `hdb-claims` (foto's), RPC's `hdb_claim_context` / `hdb_claim_create` / `hdb_claim_finish` (alleen service_role).
 Mail met transcript + foto's (inline + bijlage) naar support@homedecobali.com (antwoorden gaat naar de klant) en bevestiging aan de klant in ES/PT/EN via Mail Layout Klant (reply-to support@).
 Migratie: `supabase/migrations/20261216_hdb_claims_schademelding.sql`.
