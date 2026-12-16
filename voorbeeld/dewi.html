@@ -1491,7 +1491,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       ask1:'Cuéntame con tus palabras qué ha pasado con tu {p}.', askN:'Cuéntame con tus palabras qué ha pasado con estos productos.', askO:'Cuéntame con tus palabras qué ha pasado con tu pedido.',
       dmg:'Vaya, lo siento mucho. Para poder reclamarlo al transportista, las fotos son muy importantes. ¿Puedes subir fotos del producto dañado y, si puedes, también de la caja o el embalaje?',
       isdmg:'Gracias por explicármelo. ¿El producto ha llegado dañado o roto?', yes:'Sí, ha llegado dañado', no:'No, es otro problema',
-      opt:'Entendido. Si quieres, puedes añadir fotos: nos ayudan a entenderlo mejor.',
+      opt:'Gracias por contármelo. Para que nuestro equipo lo vea enseguida y pueda reclamarlo al transportista si hace falta, ¿puedes subir unas fotos de cómo ha llegado el producto y, si puedes, también de la caja?',
       more:'Gracias, lo añado a tu aviso.', add:'Añadir fotos', addm:'Añadir más fotos', send:'Enviar aviso', sendno:'Enviar sin fotos', max:'Hasta 6 fotos. Mejor con buena luz y que se vea bien el daño.',
       need:'Sube al menos una foto del daño, por favor.', photosU:'{k} foto(s)', busy:'Enviando tu aviso…', bad:'No he podido leer esta foto. Prueba con otra (JPG o PNG).',
       done:'Gracias{n}. He pasado tu aviso **{c}** a nuestro equipo de atención al cliente, y uno de nuestros compañeros se encargará personalmente de resolverlo.\n\nSiempre intentamos enviarte una pieza de reemplazo. Como nuestras piezas están hechas a mano en Bali y cada una es única, no siempre es posible; en ese caso buscaremos contigo otra buena solución.',
@@ -1507,7 +1507,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       ask1:'Conta-me por palavras tuas o que aconteceu com «{p}».', askN:'Conta-me por palavras tuas o que aconteceu com estes artigos.', askO:'Conta-me por palavras tuas o que aconteceu com a tua encomenda.',
       dmg:'Lamento imenso. Para podermos reclamar junto da transportadora, as fotos são muito importantes. Podes enviar fotos do artigo danificado e, se possível, também da caixa ou da embalagem?',
       isdmg:'Obrigada por me explicares. O artigo chegou danificado ou partido?', yes:'Sim, chegou danificado', no:'Não, é outro problema',
-      opt:'Entendido. Se quiseres, podes juntar fotos: ajudam-nos a perceber melhor.',
+      opt:'Obrigada por me contares. Para que a nossa equipa veja logo e possa reclamar junto da transportadora se for preciso, podes enviar algumas fotos de como chegou o artigo e, se possível, também da caixa?',
       more:'Obrigada, junto isto à tua comunicação.', add:'Juntar fotos', addm:'Juntar mais fotos', send:'Enviar comunicação', sendno:'Enviar sem fotos', max:'Até 6 fotos. De preferência com boa luz e com o dano bem visível.',
       need:'Envia pelo menos uma foto do dano, por favor.', photosU:'{k} foto(s)', busy:'A enviar a tua comunicação…', bad:'Não consegui ler esta foto. Experimenta outra (JPG ou PNG).',
       done:'Obrigada{n}. Passei a tua comunicação **{c}** à nossa equipa de apoio ao cliente, e um dos nossos colegas vai tratar dela pessoalmente.\n\nTentamos sempre enviar-te uma peça de substituição. Como as nossas peças são feitas à mão em Bali e cada uma é única, nem sempre é possível; nesse caso encontraremos contigo outra boa solução.',
@@ -1523,7 +1523,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       ask1:'Tell me in your own words what happened to your {p}.', askN:'Tell me in your own words what happened to these items.', askO:'Tell me in your own words what happened with your order.',
       dmg:'Oh no, I\'m so sorry. To claim it with the carrier, photos are really important. Could you upload photos of the damaged item and, if you can, of the box or packaging too?',
       isdmg:'Thanks for explaining. Did the item arrive damaged or broken?', yes:'Yes, it arrived damaged', no:'No, it\'s another problem',
-      opt:'Got it. If you like, you can add photos: they help us understand it better.',
+      opt:'Thanks for telling me. So our team can see it straight away, and claim with the carrier if needed, could you upload a few photos of how the item arrived and, if you can, of the box too?',
       more:'Thanks, I\'ve added that to your report.', add:'Add photos', addm:'Add more photos', send:'Send report', sendno:'Send without photos', max:'Up to 6 photos. Ideally in good light, with the damage clearly visible.',
       need:'Please upload at least one photo of the damage.', photosU:'{k} photo(s)', busy:'Sending your report…', bad:'I couldn\'t read this photo. Please try another one (JPG or PNG).',
       done:'Thank you{n}. I\'ve passed your report **{c}** to our customer service team, and one of our colleagues will personally take care of it.\n\nWe always try to send you a replacement piece. Because our pieces are handmade in Bali and each one is unique, that is not always possible; in that case we\'ll find another good solution together with you.',
@@ -1534,7 +1534,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       limit:'We have already received several reports for this order today. Our team will write to you soon; to add anything, email support@homedecobali.com.',
       rm:'Remove'}
   };
-  var DMG_RE = /(rot[oa]s?\b|roto|rompi|rompe|dañ|danad|danific|partid|parti[ou]|quebr|golpe|aplast|esmag|grieta|agriet|rachad|fissur|desconch|lascad|astill|abollad|amolgad|amassad|descosid|arrancad|despegad|descolad|rasgad|rajad|broken|break|damag|crack|smash|shatter|dent|chipp|scratch|ray[ao]d|riscad|torn|bent|dobrad|doblad|estragad|estropead|mojad|molhad|wet)/i;
+  // schade + ontbrekende delen (los, afgevallen, ontbreekt) = claim bij MRW -> foto's verplicht
+  var DMG_RE = /(rot[oa]s?\b|roto|rompi|rompe|dañ|danad|danific|partid|parti[ou]|quebr|golpe|aplast|esmag|grieta|agriet|rachad|fissur|desconch|lascad|astill|abollad|amolgad|amassad|descosid|arrancad|despegad|descolad|rasgad|rajad|broken|break|damag|crack|smash|shatter|dent|chipp|scratch|ray[ao]d|riscad|torn|bent|dobrad|doblad|estragad|estropead|mojad|molhad|wet|falta|faltam|em falta|missing|incomplet|suelt|solt[oa]|caíd|caid|caíd|ca[ií]do|desprendid|perdid|fell off|loose|come off|came off)/i;
   var CL = null;
   function claimT(){ return CT[lang] || CT.es }
   function clSay(text, opts){ CL.tr.push({who:'dewi', text:text.replace(/\*\*/g,'')}); return addDewi(text, !(opts && opts.quiet)) }
@@ -1631,11 +1632,8 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     clUser(text); touchChat(); q.value='';
     if (CL.step==='desc'){
       CL.desc = text;
-      if (DMG_RE.test(text)) return clToPhotos(true);
-      CL.step='isdmg'; clComposer(false);
-      clSay(t.isdmg);
-      clChips([[t.yes, function(){ clUser(t.yes); clToPhotos(true) }], [t.no, function(){ clUser(t.no); clToPhotos(false) }]]);
-      return;
+      // 16-12 (Rick): geen ja/nee-vraag meer; altijd om foto's vragen (verplicht bij schade of ontbrekende delen)
+      return clToPhotos(DMG_RE.test(text));
     }
     // extra uitleg tijdens de fotostap of na de keuzevraag
     CL.desc += '\n' + text;
