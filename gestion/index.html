@@ -3464,6 +3464,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '.dsrow .pill[aria-pressed="true"] b{background:rgba(255,255,255,.25)}'
       + '.doa-d .doa-addf{display:inline-flex;align-items:center;cursor:pointer;font-size:14px;min-height:36px;padding:6px 14px;margin-top:2px}'
       + '.nodes.n3{grid-template-columns:repeat(3,1fr)}.nodes.n3::before{left:16.67%;right:16.67%;background:linear-gradient(90deg,#A81C1C,#D9B32F,#2E7D4F)}.nodes.n3 .node b{text-align:center;font-weight:500}'
+      + '.doa .itl{display:inline-flex;align-items:center;gap:10px;vertical-align:middle}.doa .itt{min-width:0}'
+      + '.doa .thb{flex:none;width:44px;height:44px;padding:0;border:1px solid var(--hdb-border);border-radius:8px;background:#fff;overflow:hidden;cursor:zoom-in;box-shadow:0 1px 3px rgba(0,0,0,.15)}.doa .thb img{width:100%;height:100%;object-fit:cover;display:block}.doa .thb.none{display:inline-block;cursor:default;background:var(--hdb-soft);box-shadow:none}'
+      + '.doa button.thb:hover,.doa button.thb:focus-visible{outline:2px solid var(--acc);outline-offset:1px}.doa .its li{display:flex;padding:4px 0}'
       + '#pic img.doaz{max-width:92vw;max-height:80vh;width:auto;height:auto}';
       document.head.appendChild(st); }
     main.innerHTML = '<div data-m="ship"><div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(T('DOA · schade bij ontvangst')) + '</h1></div>'
@@ -3485,7 +3488,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function draw(){
       if (!rows.length) { tb.innerHTML = '<tr><td colspan="7" class="msgl">' + T(q.q || q.st || q.period !== 'all' ? 'Geen schademeldingen gevonden.' : 'Er zijn nog geen schademeldingen.') + '</td></tr>'; pg.innerHTML = ''; return; }
       tb.innerHTML = rows.map(function(r, i){
-        var it = r.it || [], lab = function(x){ return (x.sku ? '<span class="sku">' + escH(x.sku) + '</span>' : '') + escH(x.t || '—') }, first = it.length ? lab(it[0]) : '—';
+        var it = r.it || [], lab = function(x){
+          // 17-12 (Rick): productfoto als thumbnail vóór de omschrijving, klik = vergroten
+          var th = x.img ? '<button type="button" class="thb" data-cap="' + escH((x.sku ? x.sku + ' · ' : '') + (x.t || '')) + '" aria-label="' + escH(T('Foto vergroten')) + '"><img src="' + escH(x.img + (x.img.indexOf('?') > -1 ? '&' : '?') + 'width=96') + '" alt="" loading="lazy"></button>' : '<span class="thb none" aria-hidden="true"></span>';
+          return '<span class="itl">' + th + '<span class="itt">' + (x.sku ? '<span class="sku">' + escH(x.sku) + '</span>' : '') + escH(x.t || '—') + '</span></span>' }, first = it.length ? lab(it[0]) : '—';
         var more = it.length > 1 ? '<button type="button" class="more" data-x="' + i + '" aria-expanded="false" title="' + escH(T('Alle artikelen tonen')) + '">+' + (it.length - 1) + ' <span aria-hidden="true">▸</span></button>'
           + '<ul class="its" hidden>' + it.map(function(x){ return '<li>' + lab(x) + '</li>' }).join('') + '</ul>' : '';
         return '<tr class="or' + (r.id === selId ? ' on' : '') + '" data-i="' + i + '" tabindex="0">'
@@ -3530,6 +3536,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     }
     $('dall').onclick = function(){ if (!q.st) return; q.st = ''; q.page = 1; drawNodes(); load() };
     tb.addEventListener('click', function(e){
+      var tz = e.target.closest('button.thb'); if (tz) { e.stopPropagation(); zoomPic(tz); return; }
       var m = e.target.closest('button.more');
       if (m) { e.stopPropagation(); var ul = m.parentNode.querySelector('.its'), o = ul.hidden; ul.hidden = !o; m.setAttribute('aria-expanded', o ? 'true' : 'false'); m.querySelector('span').textContent = o ? '▾' : '▸'; return; }
       var tr = e.target.closest('tr.or'); if (tr) openClaim(rows[+tr.getAttribute('data-i')]);
