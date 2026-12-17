@@ -449,6 +449,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   try { var l0 = localStorage.getItem('hdbg_lang'); if (LANGS.indexOf(l0) !== -1) lang = l0 } catch (e) {}
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
+    ["Schademeldingen bij ontvangst (DOA): foto’s en details per melding", "Incidencias por daños en la entrega (DOA): fotos y detalles por incidencia", "Damage on arrival reports (DOA): photos and details per report"],
     ["RMA-nummer handmatig toegekend; de klant heeft niet via Dewi ingediend.", "Número RMA asignado manualmente; el cliente no lo registró en Dewi.", "RMA number assigned manually; the customer did not register it with Dewi."],
     ["Foto’s van het team", "Fotos del equipo", "Team photos"],
     ["Bijvoorbeeld foto’s die de klant via WhatsApp stuurde.", "Por ejemplo, fotos que el cliente envió por WhatsApp.", "For example photos the customer sent via WhatsApp."],
@@ -2245,7 +2246,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     { id:'ship', perm:'shipping', label:'Logistiek', tip:'Verzendetiket en pakbon printen, duplicaat verzendetiket of verzendbevestiging', items:[
       ['label','Backorders + etiketten','Alle onverzonden orders per dag, zoeken, etiket en pakbon printen'],
       ['track','Verzendingen volgen','Van verzendetiket tot aflevering en review; duplicaat verzendetiket, pakbon en verzendbevestiging'],
-      ['doa','DOA','Schademeldingen bij ontvangst: foto’s en details per melding'],
+      ['doa','Schademeldingen','Schademeldingen bij ontvangst (DOA): foto’s en details per melding'],
       ['help','Verzendprinter instellen','DYMO LabelWriter 5XL · 4 × 6 inch'] ] },
     { id:'price', perm:'labels', label:'Prijsetiketten', tip:'Prijsetiketten printen per SKU, reeks, collectie of zoekwoord (DYMO 450)', items:[
       ['sku','Per SKU','Eén artikelnummer'],
