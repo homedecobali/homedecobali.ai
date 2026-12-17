@@ -311,7 +311,10 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   };
   var P = new URLSearchParams(location.search);
   if (P.get('embed')==='1') document.body.classList.add('embed');
-  var lang = ['es','pt','en'].indexOf(P.get('lang'))>=0 ? P.get('lang') : 'es';
+  var lang = ['es','pt','en'].indexOf(P.get('lang'))>=0 ? P.get('lang') : (P.get('lang')==='nl' ? 'en' : 'es');
+  // 17-12 (Rick, #HDB26-1695): gesprekstaal clang volgt de taal waarin de klant typt (ook nl, dat de winkel niet heeft).
+  // UI-taal (lang) blijft es/pt/en; schademelding (CT/LKT) en bevestigingsmail gebruiken clang. Start: ?lang=nl of browser nl, anders lang.
+  var clang = (P.get('lang')==='nl' || /^nl\b/i.test(navigator.language||'')) ? 'nl' : lang;
   var order = (P.get('order')||'').replace(/[^#A-Za-z0-9-]/g,'').slice(0,20);
   // 13-12: geheime sleutel uit de verzendbevestiging (alleen samen met order); Dewi toont dan direct de verzendstatus
   var tok = (P.get('t')||'').replace(/[^0-9a-f]/g,'').slice(0,36); if (tok.length!==36 || !order) tok='';
@@ -1513,10 +1516,24 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       nolink:'I couldn\'t open the damage form with this link. Please email support@homedecobali.com with your order number and a few photos and we\'ll help you right away.',
       limit:'We have already received several claims for this order today. Our team will write to you soon.',
       short:'Please tell me a little more: which part arrived damaged.', rm:'Remove',
-      hiAdd:' You already have claim {r}: what you tell me now is added to it.', doneAdd:'Thank you{n}. I\'ve added this information to your claim **{c}** and our team will take it into account.'}
+      hiAdd:' You already have claim {r}: what you tell me now is added to it.', doneAdd:'Thank you{n}. I\'ve added this information to your claim **{c}** and our team will take it into account.'},
+    nl:{ph:'Schrijf hier wat er beschadigd is aangekomen…', hi:'Hoi{n}, ik ben Dewi. Wat vervelend dat je bestelling {o} beschadigd is aangekomen. Vink aan welk artikel of welke artikelen beschadigd zijn.',
+      pick:'Verder', ask:'Vertel me wat er beschadigd is aan je {p}: welk deel is gebroken, gebarsten of wat ontbreekt er?',
+      prod:'Dank je. Upload nu foto\'s van je {p}, waarop de schade goed te zien is.', box:'En nu foto\'s van de doos of verpakking waarin je {p} kwam, van buiten en van binnen.',
+      same:'Kwam in dezelfde doos', sameU:'(dezelfde doos als het vorige artikel)', add:'Foto\'s toevoegen', addm:'Meer foto\'s toevoegen', next:'Verder', sendT:'Melding registreren',
+      max:'Maximaal 4 foto\'s. Het liefst met goed licht en de schade goed zichtbaar.', need:'Upload alsjeblieft minstens één foto.', bad:'Ik kon deze foto niet lezen. Probeer een andere (JPG of PNG).',
+      nP:'{k} foto(\'s) van het artikel', nB:'{k} foto(\'s) van de verpakking', of:'({i} van {n})',
+      done:'Dank je{n}. We hebben alles: je meldingsnummer is **{c}**. Ik heb je melding doorgegeven aan onze klantenservice en een van onze collega\'s neemt hem persoonlijk in behandeling.\n\nWe proberen altijd een vervangend exemplaar te sturen. Omdat onze stukken met de hand in Bali gemaakt worden en elk stuk uniek is, lukt dat niet altijd; dan zoeken we samen met jou naar een andere goede oplossing.',
+      mailed:'\n\nIk heb een bevestiging gestuurd naar {e}. Bedankt dat je het ons laat weten: we doen er alles aan om dit goed op te lossen.',
+      nomail:'\n\nKrijg je binnen een paar minuten geen mail van ons? Schrijf dan naar support@homedecobali.com met nummer {c}. Bedankt dat je het ons laat weten: we doen er alles aan om dit goed op te lossen.',
+      fail:'Sorry, het lukte niet om je melding te registreren. Probeer het nog eens of mail support@homedecobali.com met je bestelnummer en de foto\'s.', retry:'Opnieuw proberen',
+      nolink:'Ik kon de schademelding met deze link niet openen. Mail support@homedecobali.com met je bestelnummer en een paar foto\'s, dan helpen we je meteen.',
+      limit:'We hebben vandaag al meerdere meldingen voor deze bestelling ontvangen. Ons team neemt snel contact met je op.',
+      short:'Vertel me iets meer, alsjeblieft: welk deel is beschadigd aangekomen?', rm:'Verwijderen',
+      hiAdd:' Je hebt al melding {r}: wat je me nu vertelt, wordt daaraan toegevoegd.', doneAdd:'Dank je{n}. Ik heb deze informatie toegevoegd aan je melding **{c}** en ons team neemt het mee.'}
   };
   var CL = null;
-  function claimT(){ return CT[lang] || CT.es }
+  function claimT(){ return CT[clang] || CT[lang] || CT.es }
   function clSay(text){ CL.tr.push({who:'dewi', text:text.replace(/\*\*/g,'')}); return addDewi(text, true) }
   function clUser(text){ CL.tr.push({who:'klant', text:text}); addUser(text) }
   function clComposer(on){ q.disabled=!on; send.disabled=!on; if (on) setTimeout(function(){ try{ q.focus() }catch(e){} }, 50) }
@@ -1637,7 +1654,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     CL.step='send'; clComposer(false); chips.innerHTML='';
     var dots=addDots();
     var desc=CL.det.map(function(d){ var p=CL.ctx.items.filter(function(x){ return x.product_id===d.product_id })[0]||{}; return (p.title||d.product_id)+': '+d.description }).join('\n');
-    var body={ action:'submit', order:order, t:tok, lang:lang, product_ids:CL.sel, problem_type:'damage', description:desc, details:CL.det,
+    var body={ action:'submit', order:order, t:tok, lang:clang, product_ids:CL.sel, problem_type:'damage', description:desc, details:CL.det,
       same_box:CL.sel.filter(function(id,k){ return CL.same[k] }), transcript:CL.tr,
       photos:CL.photos.map(function(p){ return { data:p.data, type:p.type, product_id:p.product_id, idx:p.idx, kind:p.kind, n:p.n } }) };
     fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -1667,7 +1684,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     document.body.classList.add('claiming'); // 17-12: geen schadelink in de voettekst tijdens de flow
     CL = { ctx:null, step:'load', sel:[], det:[], photos:[], same:{}, tr:(pre||[]).slice(), di:0, pi:0 };
     var dots=addDots();
-    fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'start', order:order, t:tok, lang:lang })})
+    fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'start', order:order, t:tok, lang:clang })})
       .then(function(r){ return r.json() })
       .then(function(j){
         dots.remove();
@@ -1713,19 +1730,53 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       email:'Thank you. Which **email** did you use for order {o}?', badOrder:"I don't recognise that order number. Please type it as in your confirmation email, for example HDB26-1234.",
       badEmail:"That doesn't look like an email address. Which email did you use for the order?", nomatch:"I can't find a shipped order with that number and email. Please check both. What is your order number?",
       give:"I can't find your order. Please email support@homedecobali.com with your order number and photos of the item and the packaging, and we'll help you right away.",
-      other:'It was another question', back:'All right. What else can I help you with?', phO:'Order number, e.g. HDB26-1234', phE:'Order email', chip:'My order arrived damaged'}
+      other:'It was another question', back:'All right. What else can I help you with?', phO:'Order number, e.g. HDB26-1234', phE:'Order email', chip:'My order arrived damaged'},
+    nl:{start:'Wat vervelend. We registreren je melding nu meteen, stap voor stap.\n\nWat is je **bestelnummer**? Je vindt het in je bevestigingsmail (bijvoorbeeld HDB26-1234).',
+      email:'Dank je. Met welk **e-mailadres** heb je bestelling {o} geplaatst?', badOrder:'Dat bestelnummer herken ik niet. Typ het zoals in je bevestigingsmail, bijvoorbeeld HDB26-1234.',
+      badEmail:'Dat lijkt geen e-mailadres. Met welk e-mailadres heb je besteld?', nomatch:'Ik vind geen verzonden bestelling met dat nummer en dat e-mailadres. Controleer ze allebei, alsjeblieft. Wat is je bestelnummer?',
+      give:'Ik kan je bestelling niet vinden. Mail support@homedecobali.com met je bestelnummer en foto\'s van het artikel en de verpakking, dan helpen we je meteen.',
+      other:'Het was een andere vraag', back:'Prima. Waarmee kan ik je nog helpen?', phO:'Bestelnummer, bijv. HDB26-1234', phE:'E-mailadres van de bestelling', chip:'Mijn bestelling is beschadigd aangekomen'}
   };
   var LK = null;
-  var DMG = /(da[ñn]ad|\broto|\brota|\brotos|\brotas|romp|quebrad|rajad|golpead|aplastad|abollad|astillad|desconchad|danificad|estragad|partid[oa]s?\b|amolgad|broken|damaged|cracked|smashed|shattered)/i;
-  var RCV = /(lleg|recib|vino|venido|entreg|paquete|pedido|caja|cheg|receb|encomenda|embalagem|caixa|arriv|receiv|came|deliver|parcel|package|order|box|\bmi\b|\bmis\b|\bmeu\b|\bminha\b|\bmy\b)/i;
+  var DMG = /(da[ñn]ad|\broto|\brota|\brotos|\brotas|romp|quebrad|rajad|golpead|aplastad|abollad|astillad|desconchad|danificad|estragad|partid[oa]s?\b|amolgad|broken|damaged|cracked|smashed|shattered|beschadigd|kapot|gebroken|gebarsten|afgebroken|\bstuk\b)/i;
+  var RCV = /(lleg|recib|vino|venido|entreg|paquete|pedido|caja|cheg|receb|encomenda|embalagem|caixa|arriv|receiv|came|deliver|parcel|package|order|box|\bmi\b|\bmis\b|\bmeu\b|\bminha\b|\bmy\b|aangekomen|ontvangen|bezorgd|geleverd|bestelling|pakket|doos|\bmijn\b)/i;
   function isDamage(text){ return DMG.test(text) && RCV.test(text) }
+  // 17-12 (Rick): Dewi praat de taal die de klant typt. Herkenning op typische woorden; pas wisselen bij een duidelijke uitslag,
+  // daarna blijft de taal staan tot de klant duidelijk in een andere taal schrijft. Knoppen/chips (vaste teksten) tellen niet mee.
+  var LW = {
+    nl:'het een ik mijn niet wel ook maar dus nog naar bij van zijn er dat dit deze die heb heeft hebben waren kapot stuk gebroken gebarsten afgebroken beschadigd ontbreekt mist groot grote klein kleine onderaan bovenaan onderkant bovenkant zijkant achterkant voorkant midden schelp schelpen kraal kralen touw glas hout poot rand hoek scheur barst deuk kras helaas bestelling pakket doos aangekomen ontvangen kwam alleen hele heel allemaal twee drie zit zat helemaal beetje',
+    en:'the and is are were it its my not with this that there one two three broken cracked damaged missing bottom top side back front middle shell bead beads rope glass wood leg edge corner piece part only whole arrived received came box parcel unfortunately has have',
+    es:'el la los las una es está están estaba mi mis con que por para del al roto rota rotos rotas rajado rajada abajo arriba pieza cuerda cristal madera esquina llegó caja paquete solo también pero muy dos tres',
+    pt:'o os um uma é estão estava meu minha meus minhas com não do da dos das ao partido partida rachado rachada baixo cima peça corda vidro madeira borda canto chegou caixa só também mas muito dois três'
+  };
+  var LWS = {}; Object.keys(LW).forEach(function(k){ LWS[k]={}; LW[k].split(' ').forEach(function(w){ LWS[k][w]=1 }) });
+  function detectLang(text){
+    var w=String(text).replace(/\S+@\S+|https?:\/\/\S+/g,' ').toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean); if (!w.length) return null;
+    var sc={nl:0,en:0,es:0,pt:0};
+    w.forEach(function(x){ Object.keys(sc).forEach(function(k){ if (LWS[k][x]) sc[k]++ }) });
+    if (/[ñ¿¡]/i.test(text)) sc.es+=2; if (/[ãõç]/i.test(text)) sc.pt+=2;
+    var r=Object.keys(sc).sort(function(a,b){ return sc[b]-sc[a] }), a=sc[r[0]], b=sc[r[1]];
+    if (a>=2 && a>=2*b) return r[0];
+    if (a===1 && b===0 && w.length<=3) return r[0];
+    return null;
+  }
+  function isFixedText(text){
+    var all=[]; Object.keys(T).forEach(function(k){ all=all.concat(T[k].chips||[]) }); Object.keys(LKT).forEach(function(k){ all.push(LKT[k].chip) });
+    return all.indexOf(text)>=0;
+  }
+  function noteLang(text){
+    if (isFixedText(text)) return;
+    var d=detectLang(text); if (!d || d===clang) return;
+    clang=d; TRK.ev('chat_lang_auto', d);
+    if (CL && CL.step==='desc') q.placeholder=claimT().ph;
+  }
   // 17-12 (RMA-audit): voettekst 'Algo ha llegado dañado? Cuéntaselo a Dewi' start de schadeflow (geen mailadres meer)
   document.addEventListener('click', function(e){
     var a = e.target && e.target.closest && e.target.closest('[data-dmg]'); if (!a) return;
     e.preventDefault(); if (claim || LK || document.body.classList.contains('claiming')) return;
     ask(lkT().chip);
   });
-  function lkT(){ return LKT[lang] || LKT.es }
+  function lkT(){ return LKT[clang] || LKT[lang] || LKT.es }
   function lkChips(){
     chips.innerHTML=''; var b=document.createElement('button'); b.type='button'; b.textContent=lkT().other;
     b.onclick=function(){ var first=LK && LK.first; LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph; document.body.classList.remove('claiming');
@@ -1754,7 +1805,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       var em=String(text).trim().toLowerCase().match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/);
       if (!em){ lkSay(t.badEmail); return }
       LK.step='wait'; send.disabled=true; chips.innerHTML=''; var dots=addDots();
-      fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'lookup', order:LK.order, email:em[0], lang:lang })})
+      fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'lookup', order:LK.order, email:em[0], lang:clang })})
         .then(function(r){ return r.json().catch(function(){ return {ok:false} }) })
         .then(function(j){
           dots.remove(); send.disabled=false;
@@ -1789,7 +1840,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     // even wachten tot de stuiter-binnenkomst bijna klaar is
     setTimeout(function(){ if (staff) return; speak(intro, hi, showChips) }, first && !reduce ? 900 : 0);
   }
-  document.querySelectorAll('[data-l]').forEach(function(b){ b.onclick=function(){ if(lang===b.getAttribute('data-l')) return; lang=b.getAttribute('data-l'); TRK.ev('chat_lang', lang); render(false) } });
+  document.querySelectorAll('[data-l]').forEach(function(b){ b.onclick=function(){ if(lang===b.getAttribute('data-l')) return; lang=b.getAttribute('data-l'); clang=lang; TRK.ev('chat_lang', lang); render(false) } });
 
   // 13-12: link uit de verzendbevestiging (order + sleutel): Dewi toont meteen de verzendstatus, zonder controlevraag
   function openStatus(first){
@@ -1817,6 +1868,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   function ask(text, noDamage){
     text=text.trim(); if(!text) return;
     if (staff) return askStaff(text);
+    noteLang(text);
     if (claim && CL){ if (CL.step==='desc') clAnswer(text); return; }
     if (LK){ if (LK.step!=='wait') lkAnswer(text); return; }
     var lm = matchLogin(text);
