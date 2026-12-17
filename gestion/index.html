@@ -1321,7 +1321,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function saveStaff(){}
   function leaveStaff(msg){
     var tok = staff && staff.token;
-    staff = null; sdel('hdbg_staff'); sdel('hdbg_unsent'); unsentP = null; workLines = {}; workSel = -1; workAll = false; fixes = {}; fixT = 0; fixP = null;
+    staff = null; sdel('hdbg_staff'); sdel('hdbg_unsent'); unsentP = null; workLines = {}; workSel = -1; workAll = true; fixes = {}; fixT = 0; fixP = null;
     if (tok) post(STAFF_EP,{action:'logout', token:tok}).catch(function(){});
     closeMenu(); closeDlg();
     showLogin(msg || '');
@@ -2634,8 +2634,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     });
   }
   var cardOpen = null; // werkscherm: etiketkaart rechts naast de lijst openen
-  var workSel = -1, workLines = {}, workAll = false; // workAll (17-12 Rick): alle dagen onder elkaar in één lijst
+  var workSel = -1, workLines = {}, workAll = true; // workAll (17-12 Rick): alle dagen onder elkaar in één lijst; standaard aan bij openen van het scherm
   function viewWork(title, pagedList, sent){
+    workAll = true; // 17-12 (Rick): het scherm opent altijd op Alle dagen
     main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant of plaats') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
       + '<details class="panel recon" id="rc" hidden></details>'
