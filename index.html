@@ -120,6 +120,7 @@ form button{background:var(--hdb-copper);color:var(--hdb-white);border:0;border-
 form button:disabled{opacity:.5;cursor:default}
 footer{font-size:11px;color:var(--hdb-text);text-align:center;padding:0 16px 10px;opacity:.8}
 footer a{color:var(--hdb-copper)}
+body.claiming .fdmg{display:none}
 /* 16-12: schademelding (m=claim) — productkeuze en foto's */
 .msg.clm{white-space:normal;flex:1;max-width:100%;padding:12px;box-shadow:0 3px 10px rgba(59,47,36,.08)}
 .cl-items{display:flex;flex-direction:column;gap:8px}
@@ -294,19 +295,19 @@ body.staff .chips button.alt{background:var(--hdb-white)}
       helloOrder:'¡Hola! Soy Dewi, del equipo de HomeDecoBali. Vienes por tu pedido {o}, ¿verdad? Dime el email del pedido o tu nombre y apellido y te cuento cómo va.',
       chips:['¿Dónde está mi pedido?','¿Qué hay en la nueva colección?','Busco una lámpara colgante','Envíos y devoluciones'],
       err:'No hay conexión. Inténtalo de nuevo o escríbenos a support@homedecobali.com.',
-      foot:'Dewi es nuestra asistente digital. Para cambios o devoluciones: <a href="mailto:support@homedecobali.com">support@homedecobali.com</a> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacidad</a>'},
+      foot:'Dewi es nuestra asistente digital.<span class="fdmg"> ¿Algo ha llegado dañado? <a href="#" data-dmg="1">Cuéntaselo a Dewi</a></span> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacidad</a>'},
     pt:{send:'Enviar',newc:'Nova conversa',ph:'Escreve a tua pergunta à Dewi…',
       hello:'Olá! Sou a Dewi, da equipa HomeDecoBali. Estou aqui para te ajudar com a tua encomenda, com as nossas peças feitas à mão em Bali e com envios ou devoluções. Em que posso ajudar?',
       helloOrder:'Olá! Sou a Dewi, da equipa HomeDecoBali. Vens pela tua encomenda {o}, certo? Diz-me o email da encomenda ou o teu nome e apelido e conto-te como está.',
       chips:['Onde está a minha encomenda?','O que há na nova coleção?','Procuro um candeeiro suspenso','Envios e devoluções'],
       err:'Sem ligação. Tenta novamente ou escreve-nos para support@homedecobali.com.',
-      foot:'A Dewi é a nossa assistente digital. Para alterações ou devoluções: <a href="mailto:support@homedecobali.com">support@homedecobali.com</a> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacidade</a>'},
+      foot:'A Dewi é a nossa assistente digital.<span class="fdmg"> Algo chegou danificado? <a href="#" data-dmg="1">Conta à Dewi</a></span> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacidade</a>'},
     en:{send:'Send',newc:'New chat',ph:'Ask Dewi a question…',
       hello:"Hi! I'm Dewi, from the HomeDecoBali team. I'm here to help with your order, our handmade pieces from Bali, and shipping or returns. How can I help?",
       helloOrder:"Hi! I'm Dewi, from the HomeDecoBali team. You're here about order {o}, right? Tell me the order email or your first and last name and I'll check it for you.",
       chips:['Where is my order?',"What's in the new collection?","I'm looking for a pendant lamp",'Shipping & returns'],
       err:'No connection. Please try again or email support@homedecobali.com.',
-      foot:'Dewi is our digital assistant. For changes or returns: <a href="mailto:support@homedecobali.com">support@homedecobali.com</a> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacy</a>'}
+      foot:'Dewi is our digital assistant.<span class="fdmg"> Something arrived damaged? <a href="#" data-dmg="1">Tell Dewi</a></span> · <a href="https://homedecobali.es/policies/privacy-policy" target="_blank" rel="noopener">Privacy</a>'}
   };
   var P = new URLSearchParams(location.search);
   if (P.get('embed')==='1') document.body.classList.add('embed');
@@ -1474,42 +1475,45 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     es:{ph:'Escribe aquí qué ha llegado dañado…', hi:'Hola{n}, soy Dewi. Siento mucho que tu pedido {o} haya llegado dañado. Marca qué producto o productos han llegado dañados.',
       pick:'Continuar', ask:'Cuéntame qué ha llegado dañado en tu {p}: qué parte está rota, rajada o qué falta.',
       prod:'Gracias. Ahora sube fotos de tu {p}, que se vea bien el daño.', box:'Y ahora fotos de la caja o el embalaje en el que llegó tu {p}, por fuera y por dentro.',
-      same:'Llegó en la misma caja', sameU:'(misma caja que el producto anterior)', add:'Añadir fotos', addm:'Añadir más fotos', next:'Continuar', sendT:'Enviar aviso',
+      same:'Llegó en la misma caja', sameU:'(misma caja que el producto anterior)', add:'Añadir fotos', addm:'Añadir más fotos', next:'Continuar', sendT:'Registrar incidencia',
       max:'Hasta 4 fotos. Mejor con buena luz y que se vea bien el daño.', need:'Sube al menos una foto, por favor.', bad:'No he podido leer esta foto. Prueba con otra (JPG o PNG).',
       nP:'{k} foto(s) del producto', nB:'{k} foto(s) del embalaje', of:'({i} de {n})',
-      done:'Gracias{n}. Ya lo tenemos todo: he pasado tu aviso **{c}** a nuestro equipo de atención al cliente y uno de nuestros compañeros se encargará personalmente de la gestión.\n\nSiempre intentamos enviarte una pieza de reemplazo. Como nuestras piezas están hechas a mano en Bali y cada una es única, no siempre es posible; en ese caso buscaremos contigo otra buena solución.',
+      done:'Gracias{n}. Ya lo tenemos todo: tu número de incidencia es **{c}**. La he pasado a nuestro equipo de atención al cliente y uno de nuestros compañeros se encargará personalmente de la gestión.\n\nSiempre intentamos enviarte una pieza de reemplazo. Como nuestras piezas están hechas a mano en Bali y cada una es única, no siempre es posible; en ese caso buscaremos contigo otra buena solución.',
       mailed:'\n\nTe he enviado una confirmación a {e}. Gracias por avisarnos: haremos todo lo posible para que esto se resuelva bien.',
       nomail:'\n\nSi no recibes nuestro correo en unos minutos, escríbenos a support@homedecobali.com indicando {c}. Gracias por avisarnos: haremos todo lo posible para que esto se resuelva bien.',
-      fail:'Vaya, no he podido enviar tu aviso. Inténtalo otra vez o escríbenos a support@homedecobali.com con tu número de pedido y las fotos.', retry:'Intentar otra vez',
-      nolink:'No he podido abrir tu aviso con este enlace. Escríbenos a support@homedecobali.com con tu número de pedido y unas fotos, y te ayudamos enseguida.',
-      limit:'Ya hemos recibido varios avisos de este pedido hoy. Nuestro equipo te escribirá pronto; si quieres añadir algo, escríbenos a support@homedecobali.com.',
-      short:'Cuéntamelo con un poco más de detalle, por favor: qué parte ha llegado dañada.', rm:'Quitar'},
+      fail:'Vaya, no he podido registrar tu incidencia. Inténtalo otra vez o escríbenos a support@homedecobali.com con tu número de pedido y las fotos.', retry:'Intentar otra vez',
+      nolink:'No he podido abrir el registro de daños con este enlace. Escríbenos a support@homedecobali.com con tu número de pedido y unas fotos, y te ayudamos enseguida.',
+      limit:'Ya hemos recibido varias incidencias de este pedido hoy. Nuestro equipo te escribirá pronto.',
+      short:'Cuéntamelo con un poco más de detalle, por favor: qué parte ha llegado dañada.', rm:'Quitar',
+      hiAdd:' Ya tienes la incidencia {r}: lo que me cuentes ahora se añade a ella.', doneAdd:'Gracias{n}. He añadido esta información a tu incidencia **{c}** y nuestro equipo la tendrá en cuenta.'},
     pt:{ph:'Escreve aqui o que chegou danificado…', hi:'Olá{n}, sou a Dewi. Lamento muito que a tua encomenda {o} tenha chegado danificada. Marca o artigo ou artigos que chegaram danificados.',
       pick:'Continuar', ask:'Conta-me o que chegou danificado em «{p}»: que parte está partida, rachada ou o que falta.',
       prod:'Obrigada. Agora envia fotos de «{p}», com o dano bem visível.', box:'E agora fotos da caixa ou da embalagem em que chegou «{p}», por fora e por dentro.',
-      same:'Chegou na mesma caixa', sameU:'(mesma caixa que o artigo anterior)', add:'Juntar fotos', addm:'Juntar mais fotos', next:'Continuar', sendT:'Enviar comunicação',
+      same:'Chegou na mesma caixa', sameU:'(mesma caixa que o artigo anterior)', add:'Juntar fotos', addm:'Juntar mais fotos', next:'Continuar', sendT:'Registar ocorrência',
       max:'Até 4 fotos. De preferência com boa luz e com o dano bem visível.', need:'Envia pelo menos uma foto, por favor.', bad:'Não consegui ler esta foto. Experimenta outra (JPG ou PNG).',
       nP:'{k} foto(s) do artigo', nB:'{k} foto(s) da embalagem', of:'({i} de {n})',
-      done:'Obrigada{n}. Já temos tudo: passei a tua comunicação **{c}** à nossa equipa de apoio ao cliente e um dos nossos colegas vai tratar dela pessoalmente.\n\nTentamos sempre enviar-te uma peça de substituição. Como as nossas peças são feitas à mão em Bali e cada uma é única, nem sempre é possível; nesse caso encontraremos contigo outra boa solução.',
+      done:'Obrigada{n}. Já temos tudo: o número da tua ocorrência é **{c}**. Passei-a à nossa equipa de apoio ao cliente e um dos nossos colegas vai tratar dela pessoalmente.\n\nTentamos sempre enviar-te uma peça de substituição. Como as nossas peças são feitas à mão em Bali e cada uma é única, nem sempre é possível; nesse caso encontraremos contigo outra boa solução.',
       mailed:'\n\nEnviei-te uma confirmação para {e}. Obrigada por nos avisares: faremos tudo o que for possível para resolver isto da melhor forma.',
       nomail:'\n\nSe não receberes o nosso email dentro de alguns minutos, escreve-nos para support@homedecobali.com indicando {c}. Obrigada por nos avisares: faremos tudo o que for possível para resolver isto da melhor forma.',
-      fail:'Não consegui enviar a tua comunicação. Tenta novamente ou escreve-nos para support@homedecobali.com com o número da encomenda e as fotos.', retry:'Tentar novamente',
-      nolink:'Não consegui abrir a tua comunicação com este link. Escreve-nos para support@homedecobali.com com o número da encomenda e algumas fotos, e ajudamos-te já.',
-      limit:'Já recebemos várias comunicações desta encomenda hoje. A nossa equipa vai escrever-te em breve; se quiseres acrescentar algo, escreve para support@homedecobali.com.',
-      short:'Conta-me com um pouco mais de detalhe, por favor: que parte chegou danificada.', rm:'Remover'},
+      fail:'Não consegui registar a tua ocorrência. Tenta novamente ou escreve-nos para support@homedecobali.com com o número da encomenda e as fotos.', retry:'Tentar novamente',
+      nolink:'Não consegui abrir o registo de danos com este link. Escreve-nos para support@homedecobali.com com o número da encomenda e algumas fotos, e ajudamos-te já.',
+      limit:'Já recebemos várias ocorrências desta encomenda hoje. A nossa equipa vai escrever-te em breve.',
+      short:'Conta-me com um pouco mais de detalhe, por favor: que parte chegou danificada.', rm:'Remover',
+      hiAdd:' Já tens a ocorrência {r}: o que me contares agora fica junto a ela.', doneAdd:'Obrigada{n}. Acrescentei esta informação à tua ocorrência **{c}** e a nossa equipa vai tê-la em conta.'},
     en:{ph:'Tell me here what arrived damaged…', hi:'Hi{n}, I\'m Dewi. I\'m so sorry your order {o} arrived damaged. Please tick the item or items that arrived damaged.',
       pick:'Continue', ask:'Tell me what arrived damaged on your {p}: which part is broken, cracked or missing.',
       prod:'Thank you. Now please upload photos of your {p}, with the damage clearly visible.', box:'And now photos of the box or packaging your {p} came in, outside and inside.',
-      same:'It came in the same box', sameU:'(same box as the previous item)', add:'Add photos', addm:'Add more photos', next:'Continue', sendT:'Send report',
+      same:'It came in the same box', sameU:'(same box as the previous item)', add:'Add photos', addm:'Add more photos', next:'Continue', sendT:'Register claim',
       max:'Up to 4 photos. Ideally in good light, with the damage clearly visible.', need:'Please upload at least one photo.', bad:'I couldn\'t read this photo. Please try another one (JPG or PNG).',
       nP:'{k} photo(s) of the item', nB:'{k} photo(s) of the packaging', of:'({i} of {n})',
-      done:'Thank you{n}. We have everything we need: I\'ve passed your report **{c}** to our customer service team, and one of our colleagues will personally take care of it.\n\nWe always try to send you a replacement piece. Because our pieces are handmade in Bali and each one is unique, that is not always possible; in that case we\'ll find another good solution together with you.',
+      done:'Thank you{n}. We have everything we need: your claim number is **{c}**. I\'ve passed it to our customer service team, and one of our colleagues will personally take care of it.\n\nWe always try to send you a replacement piece. Because our pieces are handmade in Bali and each one is unique, that is not always possible; in that case we\'ll find another good solution together with you.',
       mailed:'\n\nI\'ve sent a confirmation to {e}. Thank you for letting us know: we\'ll do everything we can to put this right.',
       nomail:'\n\nIf you don\'t receive our email within a few minutes, please write to support@homedecobali.com quoting {c}. Thank you for letting us know: we\'ll do everything we can to put this right.',
-      fail:'Sorry, I couldn\'t send your report. Please try again or email support@homedecobali.com with your order number and the photos.', retry:'Try again',
-      nolink:'I couldn\'t open your report with this link. Please email support@homedecobali.com with your order number and a few photos and we\'ll help you right away.',
-      limit:'We have already received several reports for this order today. Our team will write to you soon; to add anything, email support@homedecobali.com.',
-      short:'Please tell me a little more: which part arrived damaged.', rm:'Remove'}
+      fail:'Sorry, I couldn\'t register your claim. Please try again or email support@homedecobali.com with your order number and the photos.', retry:'Try again',
+      nolink:'I couldn\'t open the damage form with this link. Please email support@homedecobali.com with your order number and a few photos and we\'ll help you right away.',
+      limit:'We have already received several claims for this order today. Our team will write to you soon.',
+      short:'Please tell me a little more: which part arrived damaged.', rm:'Remove',
+      hiAdd:' You already have claim {r}: what you tell me now is added to it.', doneAdd:'Thank you{n}. I\'ve added this information to your claim **{c}** and our team will take it into account.'}
   };
   var CL = null;
   function claimT(){ return CT[lang] || CT.es }
@@ -1648,7 +1652,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
         }
         TRK.ev('claim_sent', lang); CL.step='done';
         var nm = CL.ctx.first_name ? ', '+CL.ctx.first_name : '';
-        addDewi(t.done.replace('{n}', nm).replace('{c}', j.claim_no) + (j.mailed && j.email_masked ? t.mailed.replace('{e}', j.email_masked) : t.nomail.replace('{c}', j.claim_no)), true);
+        addDewi((j.added ? t.doneAdd : t.done).replace('{n}', nm).replace('{c}', j.claim_no) + (j.mailed && j.email_masked ? t.mailed.replace('{e}', j.email_masked) : t.nomail.replace('{c}', j.claim_no)), true);
         // alleen schade bij ontvangst: na afronden geen verdere chat in dit venster
         q.placeholder=''; clComposer(false);
       })
@@ -1660,6 +1664,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
     chips.innerHTML=''; newchat.hidden=true;
     if (!keep){ log.innerHTML=''; intro.textContent=''; caret.style.display='' }
     q.placeholder=t.ph; clComposer(false);
+    document.body.classList.add('claiming'); // 17-12: geen schadelink in de voettekst tijdens de flow
     CL = { ctx:null, step:'load', sel:[], det:[], photos:[], same:{}, tr:(pre||[]).slice(), di:0, pi:0 };
     var dots=addDots();
     fetch(CLAIM_EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ action:'start', order:order, t:tok, lang:lang })})
@@ -1669,7 +1674,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
         if (!j || !j.ok || !(j.items||[]).length) throw new Error('ctx');
         TRK.ev('claim_open', lang);
         CL.ctx = j;
-        var hi = t.hi.replace('{n}', j.first_name ? ' '+j.first_name : '').replace('{o}', j.order || order);
+        var hi = t.hi.replace('{n}', j.first_name ? ' '+j.first_name : '').replace('{o}', j.order || order) + (j.rma ? t.hiAdd.replace('{r}', j.rma) : '');
         CL.tr.push({who:'dewi', text:hi});
         var pick = function(){ prodCard(j.items, function(ids){
             CL.sel=ids;
@@ -1680,7 +1685,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
         setTimeout(function(){ speak(intro, hi, function(){ caret.style.display='none'; pick() }) }, first && !reduce ? 900 : 0);
       })
       .catch(function(){
-        dots.remove(); claim=false; tok=''; q.placeholder=T[lang].ph; CL=null;
+        dots.remove(); claim=false; tok=''; q.placeholder=T[lang].ph; CL=null; document.body.classList.remove('claiming');
         if (keep) addDewi(t.nolink, true); else speak(intro, t.nolink, function(){ caret.style.display='none' });
         clComposer(true);
       });
@@ -1694,17 +1699,17 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   // dezelfde strakke DOA-flow (openClaim) in hetzelfde venster.
   // =====================================================================
   var LKT = {
-    es:{start:'Vaya, cuánto lo siento. Vamos a dar el aviso de daños ahora mismo, paso a paso.\n\n¿Cuál es tu **número de pedido**? Lo encuentras en el email de confirmación (por ejemplo HDB26-1234).',
+    es:{start:'Vaya, cuánto lo siento. Vamos a registrar la incidencia ahora mismo, paso a paso.\n\n¿Cuál es tu **número de pedido**? Lo encuentras en el email de confirmación (por ejemplo HDB26-1234).',
       email:'Gracias. ¿Con qué **email** hiciste el pedido {o}?', badOrder:'No reconozco ese número de pedido. Escríbelo como en tu email de confirmación, por ejemplo HDB26-1234.',
       badEmail:'Eso no parece un email. ¿Con qué email hiciste el pedido?', nomatch:'No encuentro un pedido enviado con ese número y ese email. Revisa los dos datos, por favor. ¿Cuál es tu número de pedido?',
       give:'No consigo encontrar tu pedido. Escríbenos a support@homedecobali.com con tu número de pedido y fotos del producto y del embalaje, y te ayudamos enseguida.',
       other:'Era otra pregunta', back:'De acuerdo. ¿En qué más te puedo ayudar?', phO:'Número de pedido, p. ej. HDB26-1234', phE:'Email del pedido', chip:'Mi pedido ha llegado dañado'},
-    pt:{start:'Lamento muito. Vamos registar a comunicação de danos agora mesmo, passo a passo.\n\nQual é o teu **número de encomenda**? Encontras no email de confirmação (por exemplo HDB26-1234).',
+    pt:{start:'Lamento muito. Vamos registar a ocorrência agora mesmo, passo a passo.\n\nQual é o teu **número de encomenda**? Encontras no email de confirmação (por exemplo HDB26-1234).',
       email:'Obrigada. Com que **email** fizeste a encomenda {o}?', badOrder:'Não reconheço esse número de encomenda. Escreve-o como no email de confirmação, por exemplo HDB26-1234.',
       badEmail:'Isso não parece um email. Com que email fizeste a encomenda?', nomatch:'Não encontro uma encomenda enviada com esse número e esse email. Verifica os dois dados, por favor. Qual é o teu número de encomenda?',
       give:'Não consigo encontrar a tua encomenda. Escreve-nos para support@homedecobali.com com o número da encomenda e fotos do artigo e da embalagem, e ajudamos-te já.',
       other:'Era outra pergunta', back:'Muito bem. Em que mais te posso ajudar?', phO:'Número da encomenda, p. ex. HDB26-1234', phE:'Email da encomenda', chip:'A minha encomenda chegou danificada'},
-    en:{start:"I'm so sorry. Let's report the damage right now, step by step.\n\nWhat is your **order number**? You'll find it in your confirmation email (for example HDB26-1234).",
+    en:{start:"I'm so sorry. Let's register your claim right now, step by step.\n\nWhat is your **order number**? You'll find it in your confirmation email (for example HDB26-1234).",
       email:'Thank you. Which **email** did you use for order {o}?', badOrder:"I don't recognise that order number. Please type it as in your confirmation email, for example HDB26-1234.",
       badEmail:"That doesn't look like an email address. Which email did you use for the order?", nomatch:"I can't find a shipped order with that number and email. Please check both. What is your order number?",
       give:"I can't find your order. Please email support@homedecobali.com with your order number and photos of the item and the packaging, and we'll help you right away.",
@@ -1714,15 +1719,21 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   var DMG = /(da[ñn]ad|\broto|\brota|\brotos|\brotas|romp|quebrad|rajad|golpead|aplastad|abollad|astillad|desconchad|danificad|estragad|partid[oa]s?\b|amolgad|broken|damaged|cracked|smashed|shattered)/i;
   var RCV = /(lleg|recib|vino|venido|entreg|paquete|pedido|caja|cheg|receb|encomenda|embalagem|caixa|arriv|receiv|came|deliver|parcel|package|order|box|\bmi\b|\bmis\b|\bmeu\b|\bminha\b|\bmy\b)/i;
   function isDamage(text){ return DMG.test(text) && RCV.test(text) }
+  // 17-12 (RMA-audit): voettekst 'Algo ha llegado dañado? Cuéntaselo a Dewi' start de schadeflow (geen mailadres meer)
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest && e.target.closest('[data-dmg]'); if (!a) return;
+    e.preventDefault(); if (claim || LK || document.body.classList.contains('claiming')) return;
+    ask(lkT().chip);
+  });
   function lkT(){ return LKT[lang] || LKT.es }
   function lkChips(){
     chips.innerHTML=''; var b=document.createElement('button'); b.type='button'; b.textContent=lkT().other;
-    b.onclick=function(){ var first=LK && LK.first; LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph;
+    b.onclick=function(){ var first=LK && LK.first; LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph; document.body.classList.remove('claiming');
       if (first){ ask(first, true) } else addDewi(lkT().back, true) };
     chips.appendChild(b);
   }
   function startDamage(text){
-    chips.innerHTML=''; newchat.hidden=false; addUser(text); q.value=''; TRK.ev('claim_soporte', lang);
+    chips.innerHTML=''; newchat.hidden=false; addUser(text); q.value=''; TRK.ev('claim_soporte', lang); document.body.classList.add('claiming');
     var pre=[{who:'klant', text:text}];
     if (tok && order){ claim=true; return openClaim(false, true, pre) }
     LK = { step:'order', order:'', fails:0, first:text, tr:pre };
@@ -1752,7 +1763,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
             return openClaim(false, true, pre);
           }
           LK.fails++;
-          if (LK.fails>=3 || (j && j.error==='limit')){ lkSay(t.give); LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph; return }
+          if (LK.fails>=3 || (j && j.error==='limit')){ lkSay(t.give); LK=null; document.body.classList.remove('claiming'); chips.innerHTML=''; q.placeholder=T[lang].ph; return }
           LK.step='order'; LK.order=''; q.placeholder=t.phO; lkSay(t.nomatch); lkChips();
         })
         .catch(function(){ dots.remove(); send.disabled=false; lkSay(t.give); LK=null; chips.innerHTML=''; q.placeholder=T[lang].ph });
@@ -1827,7 +1838,7 @@ body.staff .chips button.alt{background:var(--hdb-white)}
   q.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); ask(q.value) } });
   dewi.addEventListener('animationend', function(e){ if(e.animationName==='bounce') dewi.classList.remove('bounce') });
   var newchat=document.getElementById('newchat');
-  function resetChat(quiet){
+  function resetChat(quiet){ document.body.classList.remove('claiming');
     history=[]; csid=newId(); sset('hdbai_csid', csid);
     try{ sessionStorage.removeItem('hdbai_hist'); sessionStorage.removeItem('hdbai_ts') }catch(e){}
     if (!quiet) { TRK.ev('chat_new', lang); render(false); q.focus() }
