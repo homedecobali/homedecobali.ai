@@ -384,6 +384,77 @@ h1,h2,.job h4,.brand .wm b,.lbrand .wm b{font-weight:600}h1{font-size:29px}
 table.list th,.job th,.its th{font-weight:500}.node .dot{font-weight:600;font-size:30px}table.list,.job,.node .nd,.node .dot{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}html{background:#EADFCB}
 table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px}table.list td.r button.sd{min-width:0;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}table.list td.r button.sd svg{width:20px;height:20px;display:block}table.back>tbody>tr>td.sdc{padding-left:2px}.work.two table.list td.r button.sd{padding:0}table.back>tbody>tr>td.r{width:1%}table.back>tbody>tr>td.r:last-child{padding-right:16px}
+/* 17-12 (Rick): integrale mobielcontrole — alles leesbaar op de telefoon, geen horizontaal scrollen van de pagina; tabellen worden kaarten */
+@media (max-width:700px){
+html,body{overflow-x:hidden}
+main{padding:18px 12px 36px}
+.panel,.job{padding:16px 14px}
+h1{font-size:24px;line-height:1.2}
+.whead{gap:12px;margin-bottom:14px}.whead>div{min-width:0}
+.wsearch{min-width:0;max-width:100%}.wsearch input{min-width:0;flex:1 1 auto;width:auto}.wsearch .btn,.wsearch button{flex:none}
+/* kopbalk: één regel met logo, taal, profiel en support; hoofdmenu één regel eronder */
+.top .in{flex-wrap:wrap;gap:6px 8px;padding:8px 12px 0;min-height:0}
+.brand{gap:8px;margin-right:auto}.brand .mk{width:34px;height:34px}.brand .wm{padding-left:8px}.brand .wm b{font-size:17px;letter-spacing:1px}
+.lang button{padding:6px 9px;min-height:36px;font-size:12px}
+.user .pbtn{padding:2px;gap:2px;min-height:40px}.user .nm{display:none}.user .av{width:34px;height:34px}.top .in .sup{margin-left:0;flex:none}.top .in>*{flex-shrink:1}.brand .wm b i{margin-left:4px}
+nav.main{order:9;flex:1 0 100%;flex-wrap:nowrap;justify-content:flex-start;gap:0;margin:0 -12px;padding:0 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.main::-webkit-scrollbar,.sub nav::-webkit-scrollbar{display:none}
+.top .in .mi{flex:none;padding:10px 7px 8px;min-height:44px;font-size:14px;white-space:nowrap}
+/* submenu: één veegbare regel in plaats van vier regels */
+.sub nav{flex-wrap:nowrap;overflow-x:auto;padding:0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:0 24px}
+.sub a{flex:none;white-space:nowrap;padding:11px 11px 8px;font-size:14px}
+.sub{position:relative}.sub::after{content:"";position:absolute;top:0;right:0;bottom:0;width:22px;pointer-events:none;background:linear-gradient(90deg,rgba(250,246,239,0),#FAF6EF)}
+/* bollen: datum leesbaar */
+.node .nd{font-size:11px;line-height:1.2}.node small{font-size:11px;line-height:1.2}.node b{font-size:12px}
+.nodes.n7{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:6px}.nodes.n7::before{display:none}.nodes.n7 .node b{font-size:12px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.pgrow{gap:10px 12px}.pgrow h2{font-size:20px;line-height:1.25}
+.pgr{flex-wrap:wrap;gap:8px}
+/* Backorders + etiketten: elke order een kaart, knoppen altijd zichtbaar */
+.work .tblw{overflow:visible}
+table.list.back{min-width:0;display:block;background:none}table.back thead{display:none}table.back tbody{display:block}
+table.back tr.or{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;grid-template-areas:"x o o t" "x c c n" "e e p s";gap:6px 10px;align-items:start;padding:12px 10px 14px;margin-bottom:10px;background:#fff;border:1px solid var(--hdb-border);border-radius:10px;box-shadow:0 2px 6px rgba(59,47,36,.08)}
+table.back tr.or>td{display:block;padding:0;border:none;background:none;width:auto!important;min-width:0}
+table.back tr.or>td:nth-child(1){grid-area:x}table.back tr.or>td:nth-child(2){grid-area:o}table.back tr.or>td:nth-child(3){grid-area:n;align-self:center;justify-self:end}table.back tr.or>td:nth-child(4){grid-area:c}
+table.back tr.or>td:nth-child(5){grid-area:t;text-align:right}table.back tr.or>td:nth-child(6){grid-area:e}table.back tr.or>td:nth-child(7){grid-area:p}table.back tr.or>td:nth-child(8){grid-area:s}
+table.back tr.or>td:nth-child(6) button{width:100%}table.back tr.or>td.r button{min-height:44px}
+table.back tr.or.on{background:#F8E9DE;border-color:#E3B9A0}
+table.back tr.det,table.back tr.adx{display:block;margin:-10px 0 10px;background:#fff;border:1px solid var(--hdb-border);border-top:0;border-radius:0 0 10px 10px;padding:4px 10px 12px}
+table.back tr.det>td,table.back tr.adx>td{display:block;padding:0;border:none}table.back tr.det>td:first-child,table.back tr.adx>td:first-child{display:none}
+table.list .axb{position:static;width:auto}
+/* artikeltabel binnen een order: foto + tekst onder elkaar per regel */
+table.its{display:block;width:100%}table.its thead{display:none}table.its tbody{display:block}
+table.its tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"f s q" "f d d";gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--hdb-soft)}
+table.its td{display:block;padding:0;border:none}table.its td:nth-child(1){grid-area:f}table.its td:nth-child(2){grid-area:s;font-size:13px}table.its td:nth-child(3){grid-area:d;font-size:14px}table.its td:nth-child(4){grid-area:q;font-weight:600}table.its td:nth-child(5){grid-column:2/4;font-size:13px}
+table.its td:nth-child(4)::before{content:"× "}
+/* Schademeldingen: kaart per melding */
+.doa-p .tblw{overflow:visible}
+main .doa-p table.list.doa{min-width:0;display:block;background:none}table.doa thead{display:none}table.doa tbody{display:block}
+table.doa tr.or{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"s r g" "o o o" "a b b" "i i i";gap:6px 12px;align-items:center;padding:12px;margin-bottom:10px;background:#fff;border:1px solid var(--hdb-border);border-radius:10px;box-shadow:0 2px 6px rgba(59,47,36,.08)}
+table.doa tr.or>td{display:block;padding:0;border:none;background:none;min-width:0}
+table.doa tr.or>td:nth-child(1){grid-area:s}table.doa tr.or>td:nth-child(2){grid-area:r;text-align:right}table.doa tr.or>td:nth-child(3){grid-area:o;font-weight:600;color:var(--hdb-espresso)}
+table.doa tr.or>td:nth-child(4){grid-area:a;font-size:13px}table.doa tr.or>td:nth-child(5){grid-area:b;font-size:13px}table.doa tr.or>td:nth-child(6){grid-area:g}table.doa tr.or>td:nth-child(7){grid-area:i}
+table.doa td[data-l]::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--hdb-brand)}
+table.doa tr.or>td:nth-child(6)[data-l]::before{display:none}
+table.doa tr>td.msgl{display:block}
+table.doa tr.or:hover>td,table.doa tr.or.on>td,table.doa tr.or:focus-visible>td{background:none!important;box-shadow:none!important}table.doa tr.or.on,table.doa tr.or:hover{background:#F8E9DE;border-color:#E3B9A0}
+/* facturen: kaart per factuur, selecteren blijft bovenaan */
+.job .tbl{max-height:none;overflow:visible;border:0;box-shadow:none;background:none}
+.job table.inv{display:block}.job table.inv thead,.job table.inv thead tr{display:block}
+.job table.inv thead th{display:none;position:static}.job table.inv thead th:first-child{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--hdb-espresso);font-size:14px}
+.job table.inv thead th:first-child::after{content:attr(data-l)}
+.job table.inv tbody{display:block}
+.job table.inv tr[data-i]{display:grid;grid-template-columns:28px auto minmax(0,1fr) auto 44px;grid-template-areas:"k n n a b" "k c c c b" "k d o s s";gap:2px 10px;align-items:center;padding:10px;margin-top:8px;background:#fff;border:1px solid var(--hdb-border);border-radius:10px}
+.job table.inv tr[data-i]>td{display:block;padding:0;border:none;min-width:0}
+.job table.inv td:nth-child(1){grid-area:k}.job table.inv td:nth-child(2){grid-area:n;font-weight:600}.job table.inv td:nth-child(3){grid-area:d;font-size:13px}.job table.inv td:nth-child(4){grid-area:o;font-size:13px}
+.job table.inv td:nth-child(5){grid-area:c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.job table.inv td:nth-child(6){grid-area:a;font-weight:600}.job table.inv td:nth-child(7){grid-area:s;text-align:right;font-size:12px}.job table.inv td:nth-child(8){grid-area:b;width:auto;padding:0}
+/* printlijst prijsetiketten: compacte tabel die past */
+.job table:not(.inv) th,.job table:not(.inv) td{padding:7px 6px;font-size:14px}.job table:not(.inv) input[type=number]{width:64px}
+.job .acts>button,.job .acts>.btn{flex:1 1 auto}
+/* reviews */
+.rv .top{flex-wrap:wrap;gap:4px 10px}.rv .act{flex-wrap:wrap}
+}
+@media (max-width:420px){.top .in .mi{padding:10px 5px 8px;font-size:13px}.top .in{gap:6px}}
+@media (max-width:380px){.brand .mk{width:30px;height:30px}.brand .wm{padding-left:6px}.brand .wm b{font-size:15px}.lang button{padding:6px 7px}.user .av{width:30px;height:30px}.top .in .sup{width:38px;height:38px;min-width:0}}
 </style>
 <link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -1605,7 +1676,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     m.innerHTML = '<h4>' + T('Facturen') + ' · <span class="tot"></span></h4>'
       + '<div class="meta">' + escH(job.by || '') + ' · ' + new Date(job.created_at).toLocaleString(LOC())
       + (rg.from ? ' · ' + T('factuurdatum') + ' ' + escH(nlDate(rg.from)) + (rg.to && rg.to !== rg.from ? ' ' + T('t/m') + ' ' + escH(nlDate(rg.to)) : '') : '') + '</div>'
-      + '<div class="tbl"><table><thead><tr><th><input type="checkbox" class="all" aria-label="' + T('Alles selecteren of deselecteren') + '" title="' + T('Alles selecteren of deselecteren') + '"></th><th>' + T('Nummer') + '</th><th>' + T('Datum') + '</th><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('Bedrag') + '</th><th>' + T('Status') + '</th><th><span class="sr">' + T('Versturen') + '</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      + '<div class="tbl"><table class="inv"><thead><tr><th data-l="' + T('Alles selecteren of deselecteren') + '"><input type="checkbox" class="all" aria-label="' + T('Alles selecteren of deselecteren') + '" title="' + T('Alles selecteren of deselecteren') + '"></th><th>' + T('Nummer') + '</th><th>' + T('Datum') + '</th><th>' + T('Order') + '</th><th>' + T('Klant') + '</th><th>' + T('Bedrag') + '</th><th>' + T('Status') + '</th><th><span class="sr">' + T('Versturen') + '</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
       + '<div class="acts"><button type="button" class="go">' + T('Printen') + '</button><button type="button" class="sec open">' + T('Openen als PDF') + '</button><span class="prog"></span></div>'
       + (expired ? '<div class="note">' + T('Deze lijst is verlopen (de PDF-links zijn een uur geldig). Vraag de lijst opnieuw op.') + '</div>' : '')
       + (noPdf ? '<div class="note">'+pl(noPdf, '{0} document zonder PDF: die kan niet geprint worden.', '{0} documenten zonder PDF: die kunnen niet geprint worden.')+'</div>' : '')
@@ -2771,6 +2842,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     if (!menu) { subnav.innerHTML = '<a href="#/" aria-current="page">' + T('Start') + '</a>'; return viewHome(); }
     if (!menu.items.some(function(it){ return it[0] === sub })) sub = menu.items[0][0];
     subnav.innerHTML = menu.items.map(function(it){ return '<a href="#/' + menu.id + '/' + it[0] + '" title="' + escH(T(it[2] || it[1])) + '"' + (it[0] === sub ? ' aria-current="page"' : '') + '>' + stab(it[1]) + '</a>' }).join('');
+    var sc = subnav.querySelector('[aria-current]'); if (sc && subnav.scrollWidth > subnav.clientWidth) subnav.scrollLeft = Math.max(0, sc.offsetLeft - 24);
+    var mc = document.querySelector('.mi.cur'), mn = document.getElementById('nav'); if (mc && mn.scrollWidth > mn.clientWidth) mn.scrollLeft = Math.max(0, mc.offsetLeft - 24);
     if (menu.id === 'inv') invTodayCounts();
     if (menu.id === 'ship') doaNewCount();
     var title = ''; menu.items.forEach(function(it){ if (it[0] === sub) title = T(it[1]) });
@@ -3498,8 +3571,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         return '<tr class="or' + (r.id === selId ? ' on' : '') + '" data-i="' + i + '" tabindex="0">'
           + '<td><span class="dstat"><span class="sdot ' + escH(r.st) + '" aria-hidden="true"></span>' + escH(T(DOA_ST[r.st] || r.st)) + '</span></td>'
           + '<td>' + (r.no ? '<b>' + escH(r.no) + '</b>' : '<span class="tag prov" title="' + escH(T('Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend')) + '">' + T('Voorlopig · e-mail') + '</span>') + '</td>'
-          + '<td>' + escH(r.o || '–') + '</td><td>' + day(r.od) + '</td><td>' + day(r.sd) + '</td>'
-          + '<td class="c"><span class="dg ' + dcls(r.dg) + '">' + (r.dg == null ? '–' : r.dg) + '</span></td>'
+          + '<td>' + escH(r.o || '–') + '</td><td data-l="' + escH(T('Orderdatum')) + '">' + day(r.od) + '</td><td data-l="' + escH(T('Verzenddatum')) + '">' + day(r.sd) + '</td>'
+          + '<td class="c" data-l="' + escH(T('Dgn na verzending')) + '"><span class="dg ' + dcls(r.dg) + '">' + (r.dg == null ? '–' : r.dg) + '</span></td>'
           + '<td class="ic">' + first + more + '</td></tr>';
       }).join('');
       var pages = Math.max(1, Math.ceil(total / q.per));
