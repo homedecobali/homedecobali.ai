@@ -3399,8 +3399,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // bolletje achter DOA in het Logistiek-submenu: aantal meldingen met status Nieuw (60 s cache)
   function drawDoaNew(n){
     var a = document.querySelector('#subnav a[href="#/ship/doa"]'); if (!a || n == null) return;
-    var b = a.querySelector('.tcnt'); if (!b) { b = document.createElement('span'); a.appendChild(b); }
-    b.className = 'tcnt' + (n ? '' : ' z'); b.textContent = n;
+    var b = a.querySelector('.tcnt');
+    if (!n) { if (b) b.remove(); return; } // 17-12 (Rick): bij 0 geen getal tonen
+    if (!b) { b = document.createElement('span'); a.appendChild(b); }
+    b.className = 'tcnt'; b.textContent = n;
     var t = n === 1 ? T('1 nieuwe schademelding') : T('{0} nieuwe schademeldingen', n); b.title = t; b.setAttribute('aria-label', t);
   }
   function doaNewCount(force){
