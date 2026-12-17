@@ -1138,6 +1138,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["bol {0}", "bola {0}", "node {0}"],
     ["De bollen tellen alle {0} zendingen naar hun MRW-status: {1} al op Verzonden in Shopify + {2} met etiket die nog niet op Verzonden staan (blok Opgehaald door MRW / nog niet opgehaald hierboven).", "Las bolas cuentan los {0} envíos según su estado MRW: {1} ya en Enviado en Shopify + {2} con etiqueta aún no en Enviado (bloque Recogido por MRW / aún no recogida arriba).", "The nodes count all {0} shipments by MRW status: {1} already Shipped in Shopify + {2} with a label not yet marked Shipped (block Picked up by MRW / not yet picked up above)."],
     ["om 18:05 op Verzonden in Shopify", "a las 18:05 pasa a Enviado en Shopify", "marked Shipped in Shopify at 18:05"],
+    ["Alle dagen", "Todos los días", "All days"],
     ["Niet in de backorderlijst", "Fuera de la lista de pendientes", "Not in the backorder list"],
     ["Al verzonden", "Ya enviados", "Already shipped"],
     ["Sluit aan", "Cuadra", "Matches"],
@@ -1320,7 +1321,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function saveStaff(){}
   function leaveStaff(msg){
     var tok = staff && staff.token;
-    staff = null; sdel('hdbg_staff'); sdel('hdbg_unsent'); unsentP = null; workLines = {}; workSel = -1; fixes = {}; fixT = 0; fixP = null;
+    staff = null; sdel('hdbg_staff'); sdel('hdbg_unsent'); unsentP = null; workLines = {}; workSel = -1; workAll = false; fixes = {}; fixT = 0; fixP = null;
     if (tok) post(STAFF_EP,{action:'logout', token:tok}).catch(function(){});
     closeMenu(); closeDlg();
     showLogin(msg || '');
@@ -2633,12 +2634,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     });
   }
   var cardOpen = null; // werkscherm: etiketkaart rechts naast de lijst openen
-  var workSel = -1, workLines = {};
+  var workSel = -1, workLines = {}, workAll = false; // workAll (17-12 Rick): alle dagen onder elkaar in één lijst
   function viewWork(title, pagedList, sent){
     main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant of plaats') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
       + '<details class="panel recon" id="rc" hidden></details>'
-      + '<section class="panel wfun"><div class="pgrow"><h2 id="bh">' + T('Nog niet verzonden orders') + '</h2> <button type="button" class="pill" id="ba" aria-pressed="false" hidden></button><span class="wupd"><span id="bu" role="status"></span>' + RFB('brf') + '</span></div><div id="bf"></div></section>'
+      + '<section class="panel wfun"><div class="pgrow"><h2 id="bh">' + T('Nog niet verzonden orders') + '</h2> <button type="button" class="pill" id="ba" aria-pressed="false" hidden></button> <button type="button" class="pill" id="bal" aria-pressed="false">' + T('Alle dagen') + '</button><span class="wupd"><span id="bu" role="status"></span>' + RFB('brf') + '</span></div><div id="bf"></div></section>'
       + '<div class="work" id="work"><section class="panel" id="bp" tabindex="-1"><div class="msgl">' + T('Orders ophalen…') + '</div></section><aside id="wc" hidden><div class="wcx"><button type="button" class="btn sec" id="wx">' + T('Sluiten') + ' ×</button></div><div id="res"></div></aside></div>'
       + '<details class="panel wsent" id="ws"><summary>' + T('Al verzonden orders') + '</summary><div id="rl" class="msgl">' + T('Orders ophalen…') + '</div></details>';
     res = document.getElementById('res');
@@ -2656,24 +2657,25 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         var dt = dates[i] + (i === 6 ? ' ' + T('en ouder') : '');
         return '<button type="button" class="node" data-d="' + i + '"' + (list ? '' : ' disabled') + ' style="--c:' + BACK[i][0] + ';--t:' + BACK[i][1] + '" aria-label="' + escH(dayName(i) + ', ' + dt + ', ' + rate(i) + (list ? ': ' + pl(d.length, '{0} order', '{0} orders') : '')) + '"><span class="dot">' + (list ? d.length : '·') + '</span><b>' + dayName(i) + '</b><span class="nd">' + escH(dt) + '</span><small>' + rate(i) + '</small></button>';
       }).join('') + '</div>';
-      bf.querySelectorAll('.node').forEach(function(b){ b.onclick = function(){ workSel = +b.getAttribute('data-d'); page = 0; only = false; so.value = q = ''; drawList(); bp.focus({ preventScroll:true }); bp.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'nearest' }) } });
+      bf.querySelectorAll('.node').forEach(function(b){ b.onclick = function(){ workSel = +b.getAttribute('data-d'); workAll = false; page = 0; only = false; so.value = q = ''; drawList(); bp.focus({ preventScroll:true }); bp.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'nearest' }) } });
     }
     function norm(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() }
     function drawList(){
       if (!list) return;
-      bf.querySelectorAll('.node').forEach(function(b, i){ b.setAttribute('aria-pressed', !q && !only && i === workSel ? 'true' : 'false') });
+      bf.querySelectorAll('.node').forEach(function(b, i){ b.setAttribute('aria-pressed', !q && !only && !workAll && i === workSel ? 'true' : 'false') });
+      $('bal').setAttribute('aria-pressed', workAll && !q && !only ? 'true' : 'false');
       $('ba').setAttribute('aria-pressed', only ? 'true' : 'false');
-      var rows = (only ? list.filter(needAddr) : q ? list.filter(function(o){ return norm([o.name, o.customer, o.city].join(' ')).indexOf(norm(q)) !== -1 }) : days[workSel]).slice()
+      var rows = (only ? list.filter(needAddr) : q ? list.filter(function(o){ return norm([o.name, o.customer, o.city].join(' ')).indexOf(norm(q)) !== -1 }) : workAll ? list : days[workSel]).slice()
         .sort(function(a, b){ return (new Date(a.date) - new Date(b.date)) * (unsentSort === 'new' ? -1 : 1) });
       var pages = Math.max(1, Math.ceil(rows.length / PER)); page = Math.max(0, Math.min(page, pages - 1));
       var from = page * PER, d = rows.slice(from, from + PER);
-      bp.style.setProperty('--day', q || only ? 'var(--hdb-copper)' : BACK[workSel][0]);
-      bp.innerHTML = '<div class="pgrow whd"><h2>' + (only ? T('Adres controleren') : q ? T('Zoekresultaten voor “{0}”', escH(q)) : '<span class="wday" style="--t:' + BACK[workSel][1] + '">' + dayName(workSel) + '</span> · ' + escH(dates[workSel] + (workSel === 6 ? ' ' + T('en ouder') : ''))) + ' · ' + pl(rows.length, '{0} order', '{0} orders') + '</h2>'
+      bp.style.setProperty('--day', q || only || workAll ? 'var(--hdb-copper)' : BACK[workSel][0]);
+      bp.innerHTML = '<div class="pgrow whd"><h2>' + (only ? T('Adres controleren') : q ? T('Zoekresultaten voor “{0}”', escH(q)) : workAll ? T('Alle dagen') : '<span class="wday" style="--t:' + BACK[workSel][1] + '">' + dayName(workSel) + '</span> · ' + escH(dates[workSel] + (workSel === 6 ? ' ' + T('en ouder') : ''))) + ' · ' + pl(rows.length, '{0} order', '{0} orders') + '</h2>'
         + '<label class="srt">' + T('Sorteren') + ' <select id="us"><option value="old">' + T('Van oud naar nieuw') + '</option><option value="new">' + T('Van nieuw naar oud') + '</option></select></label></div>'
         + (d.length ? '<div class="tblw"><table class="list back"><thead><tr><th><span class="vh">' + T('Artikelen tonen') + '</span></th><th>' + T('Order') + '</th><th class="nthc"><span class="vh">' + T('Hoeveelste bestelling') + '</span></th><th>' + T('Klant') + '</th><th>' + T('Bestelling') + '</th><th><span class="vh">' + T('Etiket') + '</span></th><th><span class="vh">' + T('Pakbon') + '</span></th><th><span class="vh">' + T('Zelf bezorgd') + '</span></th></tr></thead><tbody>' + d.map(function(o, i){
             var dy = dayOf(o), flag = o.fulfillment === 'PARTIALLY_FULFILLED' ? T('Deels verzonden') : o.mrw && o.mrw.mode === 'live' ? T('LET OP: er is al een etiket, {0}', o.mrw.numero_envio || '') : '';
             return '<tr class="or' + (o.name === cur ? ' on' : '') + '" data-o="' + i + '"><td><button type="button" class="exp" aria-expanded="false" aria-label="' + T('Artikelen tonen') + ' ' + escH(o.name) + '">▸</button></td>'
-              + '<td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + (q || only ? '<i class="wdot" style="--day:' + BACK[dy][0] + '"></i>' + dayName(dy) + ' · ' : '') + escH(new Date(o.date).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(o.date)) + (dy === 6 ? ' · ' + pl(ageDays(o.date), '{0} werkdag', '{0} werkdagen') : '') + '</small></td>'
+              + '<td><b style="color:#3B2F24">' + escH(o.name) + '</b><br><small>' + (q || only || workAll ? '<i class="wdot" style="--day:' + BACK[dy][0] + '"></i>' + dayName(dy) + ' · ' : '') + escH(new Date(o.date).toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit' }) + ' ' + hhmm(o.date)) + (dy === 6 ? ' · ' + pl(ageDays(o.date), '{0} werkdag', '{0} werkdagen') : '') + '</small></td>'
               + '<td class="nthc">' + nthDot(o) + '</td><td>' + escH(o.customer || '') + addrMark(o) + '<br><small>' + escH(o.city || '') + (o.country ? ' (' + escH(o.country) + ')' : '') + '</small>' + (flag ? '<br><span class="tag alert">' + escH(flag) + '</span>' : '') + (sameAs(o.name).length ? '<br><span class="tag same">' + T('Kan samen met {0}', escH(sameAs(o.name).map(function(x){ return x.name }).join(', '))) + '</span>' : '') + '</td>'
               + '<td style="white-space:nowrap"><b style="color:#3B2F24">' + escH(eur(o.total)) + '</b>' + (o.items == null ? '' : '<br><small>' + pl(o.items, '{0} artikel', '{0} artikelen') + '</small>') + (o.financial === 'PARTIALLY_REFUNDED' ? '<br><small>' + T('deels terugbetaald') + '</small>' : '') + '</td>'
               + '<td class="r"><button type="button" class="lb">' + T('Etiket') + '</button></td><td class="r"><button type="button" class="sec pk">' + T('Pakbon') + '</button></td><td class="r sdc"><button type="button" class="sec sd" title="' + T('Zelf bezorgd') + '" aria-label="' + T('Zelf bezorgd') + ' ' + escH(o.name) + '">' + SD_ICON + '</button></td></tr>';
@@ -2745,6 +2747,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         .catch(function(e){ if (!bf.isConnected || String(e && e.message) === 'session') return; rf.disabled = false; var t = /fetch|network/i.test(String(e && e.message)) ? T('Geen verbinding. Probeer het opnieuw.') : tx(e.message); $('bu').textContent = t; if (!list) bp.innerHTML = '<div class="msgl">' + escH(t) + '</div>' });
     }
     $('ba').onclick = function(){ only = !only; so.value = q = ''; page = 0; drawList() };
+    $('bal').onclick = function(){ workAll = !workAll; only = false; so.value = q = ''; page = 0; drawList() };
     rf.onclick = load;
     shipChanged = function(){ if (!bf.isConnected) return; load(); if (ws.got) loadSent() };
     drawNodes(); // datums staan er direct, de aantallen volgen
