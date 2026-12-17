@@ -449,6 +449,8 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   try { var l0 = localStorage.getItem('hdbg_lang'); if (LANGS.indexOf(l0) !== -1) lang = l0 } catch (e) {}
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
+    ["Gemeld via WhatsApp", "Comunicado por WhatsApp", "Reported via WhatsApp"],
+    ["Handmatig geregistreerd; de mail is ons antwoord aan de klant.", "Registrado manualmente; el correo es nuestra respuesta al cliente.", "Registered manually; the email is our reply to the customer."],
     ["Alleen meldingen met status {0}", "Solo incidencias con estado {0}", "Only reports with status {0}"],
     ["Voorlopig · e-mail", "Provisional · email", "Provisional · email"],
     ["Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend", "Comunicado por email; el cliente aún no ha registrado el RMA en Dewi", "Reported by email; the customer has not yet registered the RMA with Dewi"],
@@ -3546,10 +3548,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         + (c.e ? '<p class="dmail">' + escH(c.e) + (c.l ? ' · ' + escH(String(c.l).toUpperCase()) : '') + '</p>' : '')
         + (c.by && c.st !== 'nieuw' ? '<p class="hint" style="margin:0 0 12px">' + T('Status gezet door {0} op {1}', escH(c.by), day(c.at)) + '</p>' : '')
         + '<div class="pills dsts" role="group" aria-label="' + T('Status') + '">' + Object.keys(DOA_ST).map(function(k){ return '<button type="button" class="pill" data-st="' + k + '" aria-pressed="' + (c.st === k ? 'true' : 'false') + '"><span class="sdot ' + k + '" aria-hidden="true"></span>' + T(DOA_ST[k]) + '</button>' }).join('') + '</div>'
-        + (m ? '<div class="dmailb"><div class="dlab" style="margin-top:0">' + T('Gemeld per e-mail') + '</div>'
+        + (m ? '<div class="dmailb"><div class="dlab" style="margin-top:0">' + T(c.src === 'whatsapp' ? 'Gemeld via WhatsApp' : 'Gemeld per e-mail') + '</div>'
             + (m.subject ? '<p><b>' + escH(m.subject) + '</b>' + (m.received ? ' · ' + day(m.received) : '') + '</p>' : '')
             + (m.summary ? '<p>' + escH(m.summary) + '</p>' : '')
-            + '<p class="hint">' + escH(c.no ? T('De klant heeft de RMA daarna via Dewi ingediend.') : T('Nog geen RMA via Dewi: de klant moet de melding nog indienen.')) + (m.note ? ' ' + escH(T(m.note)) : '') + '</p>'
+            + '<p class="hint">' + escH(c.src === 'whatsapp' ? T('Handmatig geregistreerd; de mail is ons antwoord aan de klant.') : c.no ? T('De klant heeft de RMA daarna via Dewi ingediend.') : T('Nog geen RMA via Dewi: de klant moet de melding nog indienen.')) + (m.note ? ' ' + escH(T(m.note)) : '') + '</p>'
             + '<p><a href="https://mail.google.com/mail/?authuser=info@homedecobali.com#all/' + encodeURIComponent(m.thread) + '" target="_blank" rel="noopener">' + T('Open de mail in Gmail') + ' →</a></p>'
             + (mp.length ? '<div class="dlab">' + T('Foto’s uit de e-mail') + '</div><div class="phs">' + imgs(mp, T('E-mail')) + '</div>' : '') + '</div>' : '')
         + (c.desc && c.no ? '<div class="dit"><div class="dlab">' + T('Toelichting klant') + '</div><div class="dsch">' + escH(c.desc) + '</div></div>' : '')
