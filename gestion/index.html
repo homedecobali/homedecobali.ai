@@ -59,7 +59,6 @@ nav.main{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;justify-content:cente
 .sub[data-m] a[aria-current=page]{color:var(--acc);border-bottom-color:var(--acc);background:var(--acc-t);font-weight:bold}
 /* 11-12 Rick: bolletje met het aantal facturen van vandaag achter Winkelfacturen / Online facturen */
 .sub a .tcnt{display:inline-block;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:#A4763F;color:#FFFCF7;font-size:12px;line-height:20px;text-align:center;font-weight:600;vertical-align:1px;-webkit-text-stroke:0}
-.sub a .tcnt.z{background:#E7DCCB;color:#6B5A48}
 .card[data-m]{border-top:4px solid var(--acc)}
 .card[data-m] h2{color:var(--acc)}
 .card[data-m] .links a{transition:background .15s,color .15s,padding .15s}
@@ -2790,8 +2789,10 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function drawInvToday(c){
     ['shop','web'].forEach(function(k){
       var a = document.querySelector('#subnav a[href="#/inv/' + k + '"]'); if (!a || c[k] == null) return;
-      var b = a.querySelector('.tcnt'); if (!b) { b = document.createElement('span'); a.appendChild(b); }
-      var n = c[k]; b.className = 'tcnt' + (n ? '' : ' z'); b.textContent = n;
+      var b = a.querySelector('.tcnt'), n = c[k];
+      if (!n) { if (b) b.remove(); return; } // 17-12 (Rick): bij 0 geen getal tonen, pas als er iets te melden is
+      if (!b) { b = document.createElement('span'); a.appendChild(b); }
+      b.className = 'tcnt'; b.textContent = n;
       var t = n === 1 ? T('1 factuur vandaag gemaakt') : T('{0} facturen vandaag gemaakt', n);
       b.title = t; b.setAttribute('aria-label', t);
     });
