@@ -3455,6 +3455,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '.dsrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.dsrow .dsl{font-size:14px;margin-right:4px}'
       + '.dsrow .pill,.doa-d .dsts .pill{display:inline-flex;align-items:center;gap:8px}.dsrow .pill b{font-weight:normal;min-width:22px;padding:0 7px;border-radius:11px;background:rgba(0,0,0,.08);font-size:13px;line-height:22px;text-align:center}'
       + '.dsrow .pill[aria-pressed="true"] b{background:rgba(255,255,255,.25)}'
+      + '.doa-d .doa-addf{display:inline-flex;align-items:center;cursor:pointer;font-size:14px;min-height:36px;padding:6px 14px;margin-top:2px}'
       + '#pic img.doaz{max-width:92vw;max-height:80vh;width:auto;height:auto}';
       document.head.appendChild(st); }
     main.innerHTML = '<div data-m="ship"><div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(T('DOA · schade bij ontvangst')) + '</h1></div>'
@@ -3566,12 +3567,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
             var pp = ph.filter(function(f){ return f.p === k + 1 && f.k === 'prod' }), pb = ph.filter(function(f){ return f.p === k + 1 && f.k === 'box' });
             return '<div class="dit"><div class="dih">' + (x.img ? '<img src="' + escH(x.img) + '" alt="">' : '') + '<div><b>' + (k + 1) + '. ' + escH(x.t || '—') + '</b>' + (x.sku ? '<br><span class="sku">SKU ' + escH(x.sku) + '</span>' : '') + '</div></div>'
               + (x.sch ? '<div class="dsch">“' + escH(x.sch) + '”</div>' : '')
-              + (!c.no ? '' : '<div class="dlab">' + T('Foto’s product') + '</div><div class="phs">' + (pp.length ? imgs(pp, T('Product')) : '<span class="same hint">' + T('Geen foto') + '</span>') + '</div>'
+              + (!/dewi/.test(c.src || 'dewi') ? '' : '<div class="dlab">' + T('Foto’s product') + '</div><div class="phs">' + (pp.length ? imgs(pp, T('Product')) : '<span class="same hint">' + T('Geen foto') + '</span>') + '</div>'
               + '<div class="dlab">' + T('Foto’s verpakking') + '</div><div class="phs">' + (pb.length ? imgs(pb, T('Verpakking')) : '<span class="same hint">' + T(k ? 'Zelfde doos als artikel 1' : 'Geen foto') + '</span>') + '</div>') + '</div>';
           }).join('')
         + '<div class="dit"><div class="dlab" style="margin-top:0">' + T('Foto’s van het team') + '</div>'
-          + (sp.length ? '<div class="phs" style="margin-bottom:10px">' + imgs(sp, T('Foto')) + '</div>' : '<p class="hint" style="margin:0 0 10px">' + T('Bijvoorbeeld foto’s die de klant via WhatsApp stuurde.') + '</p>')
-          + '<label class="btn sec" style="cursor:pointer">+ ' + T('Foto’s toevoegen') + '<input type="file" id="dfup" accept="image/jpeg,image/png,image/webp" multiple hidden></label> <span class="hint" id="dfst" role="status"></span></div>'
+          + (sp.length ? '<div class="phs" style="margin-bottom:16px">' + imgs(sp, T('Foto')) + '</div>' : '<p class="hint" style="margin:0 0 10px">' + T('Bijvoorbeeld foto’s die de klant via WhatsApp stuurde.') + '</p>')
+          + '<label class="btn sec doa-addf">+ ' + T('Foto’s toevoegen') + '<input type="file" id="dfup" accept="image/jpeg,image/png,image/webp" multiple hidden></label> <span class="hint" id="dfst" role="status"></span></div>'
         + (ph.length ? '<p class="hint">' + T('Foto-links zijn een uur geldig. Daarna de melding opnieuw openen.') + '</p>' : '')
         + '<div class="dact">' + (c.oid ? '<a class="btn sec" href="https://admin.shopify.com/store/c62tdp-kr/orders/' + encodeURIComponent(c.oid) + '" target="_blank" rel="noopener">' + T('Order in Shopify') + '</a>' : '')
         + (c.e ? '<a class="btn sec" href="mailto:' + escH(c.e) + '?subject=' + encodeURIComponent(c.no + ' · ' + (c.o || '')) + '">' + T('Mail klant') + '</a>' : '') + '</div>';
