@@ -83,6 +83,7 @@ h2{margin:0 0 6px;font-size:22px;font-weight:normal;color:var(--hdb-espresso)}
 .btn{background:var(--hdb-brand);color:#fff;border:0;padding:12px 20px;min-height:46px;cursor:pointer;font-size:16px}
 .btn:hover{background:var(--hdb-espresso)}.btn:disabled{opacity:.5;cursor:default}
 .btn.sec{background:#fff;color:var(--hdb-brand);border:1px solid var(--hdb-brand)}
+.btn.rfb{width:46px;min-width:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}.btn.rfb svg{width:22px;height:22px}.btn.rfb:disabled svg{animation:rfspin 1s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.btn.rfb:disabled svg{animation:none}}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{background:#fff;color:var(--hdb-espresso);border:1px solid var(--hdb-border);padding:10px 16px;min-height:44px;cursor:pointer}
 .pill[aria-pressed=true]{background:var(--hdb-brand);color:#fff;border-color:var(--hdb-brand)}
@@ -1136,7 +1137,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["OPEN IN SHOPIFY · {0}", "ABIERTOS EN SHOPIFY · {0}", "OPEN IN SHOPIFY · {0}"],
     ["AL VERZONDEN · {0}", "YA ENVIADOS · {0}", "ALREADY SHIPPED · {0}"],
     ["Shopify telt een order als open tot hij op Verzonden staat. Dat gebeurt om 18:05 op de werkdag nadat MRW hem heeft opgehaald.", "Shopify cuenta un pedido como abierto hasta que está como enviado. Eso pasa a las 18:05 del día laborable después de que MRW lo recoja.", "Shopify counts an order as open until it is marked as shipped. That happens at 18:05 on the working day after MRW collects it."],
-    ["Het verschil kan ontstaan als er net een order binnenkomt. Klik op Vernieuwen. Blijft het, laat Rick dit nakijken.", "La diferencia puede salir si justo entra un pedido. Haz clic en Actualizar. Si sigue, que Rick lo revise.", "The difference can appear when an order just came in. Click Refresh. If it stays, ask Rick to check."],
+    ["Het verschil kan ontstaan als er net een order binnenkomt. Klik op ↻ (vernieuwen). Blijft het, laat Rick dit nakijken.", "La diferencia puede salir si justo entra un pedido. Haz clic en ↻ (actualizar). Si sigue, que Rick lo revise.", "The difference can appear when an order just came in. Click ↻ (refresh). If it stays, ask Rick to check."],
     ["Open Verzendingen volgen om ook de al verzonden orders te tellen.", "Abre Seguimiento de envíos para contar también los pedidos ya enviados.", "Open Track shipments to also count the orders already shipped."],
     ["Klik nog een keer om alles te tonen.", "Haz clic otra vez para ver todo.", "Click again to show everything."],
     ["{0} werkdagen", "{0} días laborables", "{0} working days"],
@@ -1184,7 +1185,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     ["De adresvoorstellen konden niet worden opgehaald. Probeer het zo nog eens.", "No se han podido cargar las propuestas de dirección. Inténtalo de nuevo.", "The address suggestions could not be loaded. Please try again."],
     ["Deze order heeft geen afleveradres om aan te passen.", "Este pedido no tiene dirección de entrega que cambiar.", "This order has no delivery address to change."],
     ["Er is al een etiket voor deze order. Het adres is niet aangepast.", "Este pedido ya tiene etiqueta. La dirección no se ha cambiado.", "This order already has a label. The address was not changed."],
-    ["Het adres of het voorstel is intussen veranderd. Klik op Vernieuwen en kijk opnieuw.", "La dirección o la propuesta ha cambiado. Haz clic en Actualizar y vuelve a mirar.", "The address or the suggestion has changed. Click Refresh and check again."],
+    ["Het adres of het voorstel is intussen veranderd. Klik op ↻ (vernieuwen) en kijk opnieuw.", "La dirección o la propuesta ha cambiado. Haz clic en ↻ (actualizar) y vuelve a mirar.", "The address or the suggestion has changed. Click ↻ (refresh) and check again."],
     ["Voor dit adres is er geen voorstel om goed te keuren.", "No hay propuesta que aprobar para esta dirección.", "There is no suggestion to approve for this address."],
     ["Shopify heeft het adres niet aangepast. Pas het adres aan in Shopify.", "Shopify no ha cambiado la dirección. Cámbiala en Shopify.", "Shopify did not change the address. Please change it in Shopify."],
     ["Opzoeken lukte niet. Probeer het later opnieuw of vraag het adres aan de klant.", "La búsqueda ha fallado. Inténtalo más tarde o pide la dirección al cliente.", "The lookup failed. Try again later or ask the customer for the address."],
@@ -1268,7 +1269,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   function T(s){ var d = DICT[s]; if (lang === 'nl' && HELP[s]) return HELP[s](); return fill(lang === 'nl' || !d ? s : d[lang], Array.prototype.slice.call(arguments, 1)) }
   function pl(n, one, many){ return T.apply(null, [n === 1 ? one : many, n].concat(Array.prototype.slice.call(arguments, 3))) }
   function tx(s, depth){
-    s = String(s == null ? '' : s); if (lang === 'nl' || !s) return s;
+    s = String(s == null ? '' : s).replace(/Klik op Vernieuwen/g, 'Klik op ↻ (vernieuwen)'); if (lang === 'nl' || !s) return s;
     if (DICT[s]) return DICT[s][lang];
     if ((depth || 0) > 2) return s;
     for (var i = 0; i < PATS.length; i++){ var m = s.match(PATS[i].re); if (m) return fill(DICT[PATS[i].k][lang], m.slice(1).map(function(x){ return tx(x, (depth || 0) + 1) })) }
@@ -1515,6 +1516,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   }
   // ---- factuur opnieuw versturen (Rick 11-12): alleen de BESTAANDE PDF opnieuw mailen.
   // Geen nieuwe factuur en geen nieuwe Verifactu-registratie. Stap 1: adres (+ vinkje Shopify), stap 2: bevestigen, stap 3: uitkomst.
+  function RFB(id){ var l = T('Vernieuwen'); return '<button type="button" class="btn sec rfb" id="' + id + '" aria-label="' + l + '" title="' + l + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M3 20v-6h6"/><path d="M20.5 10A8.5 8.5 0 0 0 5.6 6.6L3 9.2"/><path d="M3.5 14a8.5 8.5 0 0 0 14.9 3.4L21 14.8"/></svg></button>' }
   var RS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
   var EMAIL_RE = /^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/;
   function canResend(inv){ return !!inv.pdf && inv.mode === 'live' && inv.channel !== 'winkel' && inv.pay !== 'contant' && !!inv.id }
@@ -2623,7 +2625,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant of plaats') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
       + '<details class="panel recon" id="rc" hidden></details>'
-      + '<section class="panel wfun"><div class="pgrow"><h2 id="bh">' + T('Nog niet verzonden orders') + '</h2> <button type="button" class="pill" id="ba" aria-pressed="false" hidden></button><span class="wupd"><span id="bu" role="status"></span><button type="button" class="btn sec" id="brf">' + T('Vernieuwen') + '</button></span></div><div id="bf"></div></section>'
+      + '<section class="panel wfun"><div class="pgrow"><h2 id="bh">' + T('Nog niet verzonden orders') + '</h2> <button type="button" class="pill" id="ba" aria-pressed="false" hidden></button><span class="wupd"><span id="bu" role="status"></span>' + RFB('brf') + '</span></div><div id="bf"></div></section>'
       + '<div class="work" id="work"><section class="panel" id="bp" tabindex="-1"><div class="msgl">' + T('Orders ophalen…') + '</div></section><aside id="wc" hidden><div class="wcx"><button type="button" class="btn sec" id="wx">' + T('Sluiten') + ' ×</button></div><div id="res"></div></aside></div>'
       + '<details class="panel wsent" id="ws"><summary>' + T('Al verzonden orders') + '</summary><div id="rl" class="msgl">' + T('Orders ophalen…') + '</div></details>';
     res = document.getElementById('res');
@@ -2905,7 +2907,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       h += '<div class="rclab" aria-hidden="true"><span style="width:' + (left / tot * 100) + '%">' + T('OPEN IN SHOPIFY · {0}', left) + '</span><span style="flex:1">' + T('AL VERZONDEN · {0}', k.shipped) + '</span></div>'
         + '<div class="rcbar" aria-hidden="true">' + seg.map(function(x, i){ return x[0] ? '<span' + (i === cut ? ' class="cut"' : '') + ' style="width:' + (x[0] / tot * 100) + '%;min-width:28px;--c:' + x[1] + (x[2] ? ';--t:' + x[2] : '') + '">' + x[0] + '</span>' : '' }).join('') + '</div>';
     }
-    return h + '<p class="rcnote">' + T('Shopify telt een order als open tot hij op Verzonden staat. Dat gebeurt om 18:05 op de werkdag nadat MRW hem heeft opgehaald.') + (diff ? ' ' + T('Het verschil kan ontstaan als er net een order binnenkomt. Klik op Vernieuwen. Blijft het, laat Rick dit nakijken.') : '') + (k ? '' : ' ' + T('Open Verzendingen volgen om ook de al verzonden orders te tellen.')) + '</p></div>';
+    return h + '<p class="rcnote">' + T('Shopify telt een order als open tot hij op Verzonden staat. Dat gebeurt om 18:05 op de werkdag nadat MRW hem heeft opgehaald.') + (diff ? ' ' + T('Het verschil kan ontstaan als er net een order binnenkomt. Klik op ↻ (vernieuwen). Blijft het, laat Rick dit nakijken.') : '') + (k ? '' : ' ' + T('Open Verzendingen volgen om ook de al verzonden orders te tellen.')) + '</p></div>';
   }
   var reconOpen = false; // 12-12 (Rick): standaard dicht; blijft open/dicht zolang de pagina open is
   function drawRecon(){ var el = document.getElementById('rc'); if (!el) return; var h = reconHtml(); el.hidden = !h; el.innerHTML = h; el.open = reconOpen; el.ontoggle = function(){ reconOpen = el.open } }
@@ -2928,7 +2930,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   // dewi-mrw action 'recent' + open:true -> RPC hdb_mrw_open + klantgegevens uit Shopify. Alleen lezen; Openen = kaart Duplicaat verzendbevestiging.
   function viewShipOpen(title){
     main.innerHTML = headHTML('Logistiek', title, 'Het MRW-etiket is geprint en het trackingnummer is bekend, maar de klant heeft nog geen verzendbevestiging gekregen.')
-      + '<div id="res"></div><div class="panel"><div class="pgrow" style="margin-bottom:14px"><h2 id="oh">' + T('Onderhanden') + '</h2><button type="button" class="btn sec" id="orf">' + T('Vernieuwen') + '</button></div><div id="ol" class="msgl"></div></div>';
+      + '<div id="res"></div><div class="panel"><div class="pgrow" style="margin-bottom:14px"><h2 id="oh">' + T('Onderhanden') + '</h2>' + RFB('orf') + '</div><div id="ol" class="msgl"></div></div>';
     res = document.getElementById('res');
     var ol = document.getElementById('ol'), oh = document.getElementById('oh'), rf = document.getElementById('orf');
     function day(d){ var t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', weekday:'short', day:'numeric', month:'numeric' }) + ' ' + hhmm(d) }
@@ -3049,7 +3051,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     main.innerHTML = '<div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(title) + '</h1><p class="lead">' + T('Elke verzending van etiket tot aflevering en review. Klik op een verzending voor de stappen, het duplicaat verzendetiket, de pakbon en de verzendbevestiging.') + '</p></div>'
       + '<form class="wsearch" id="sf" role="search"><input id="so" type="search" aria-label="' + T('Ordernummer of klantnaam') + '" placeholder="' + T('Zoek op ordernummer, klant, plaats of MRW-nummer') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
       + '<details class="panel recon" id="rc" hidden></details>'
-      + '<section class="panel wfun"><div class="pgrow"><h2 id="th">' + T('Verzendingen') + '</h2> <button type="button" class="pill" id="tall" aria-pressed="true"></button><span class="wupd"><span id="tu" role="status"></span><button type="button" class="btn sec" id="trf">' + T('Vernieuwen') + '</button></span></div><div class="fun" id="tf"></div></section>'
+      + '<section class="panel wfun"><div class="pgrow"><h2 id="th">' + T('Verzendingen') + '</h2> <button type="button" class="pill" id="tall" aria-pressed="true"></button><span class="wupd"><span id="tu" role="status"></span>' + RFB('trf') + '</span></div><div class="fun" id="tf"></div></section>'
       + '<div class="work trkw" id="work"><section class="panel" id="tp" tabindex="-1"><div class="msgl">' + T('Orders ophalen…') + '</div></section>'
       + '<aside id="wc" hidden><section class="panel" id="td"></section><div id="res"></div></aside></div>';
     res = document.getElementById('res');
@@ -3443,7 +3445,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '<div class="pills" id="dpp" role="group" aria-label="' + T('Periode') + '">'
       + [['all','Alles'],['today','Vandaag'],['week','Deze week'],['month','Deze maand']].map(function(x, i){ return '<button type="button" class="pill" data-p="' + x[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(x[1]) + '</button>' }).join('')
       + '</div></div><div class="ifrow" style="margin-top:12px"><form class="f" id="dr"><label class="il">' + T('Van') + '<input id="dd1" type="date"></label><label class="il">' + T('t/m') + '<input id="dd2" type="date"></label><button class="btn sec" type="submit">' + T('Toon') + '</button></form>'
-      + '<span class="grow"></span><span class="doa-sub hint" id="dst" role="status"></span><button type="button" class="btn sec" id="drf">' + T('Vernieuwen') + '</button></div></section>'
+      + '<span class="grow"></span><span class="doa-sub hint" id="dst" role="status"></span>' + RFB('drf') + '</div></section>'
       + '<div class="work"><section class="panel doa-p"><div class="tblw"><table class="list doa"><thead><tr>'
       + '<th>' + T('RMA-nummer') + '</th><th>' + T('Order') + '</th><th>' + T('Orderdatum') + '</th><th>' + T('Verzenddatum') + '</th>'
       + '<th class="c" title="' + escH(T('Kalenderdagen tussen verzenddatum en melding')) + '">' + T('Dgn na verzending') + '</th><th>' + T('Beschadigde artikelen') + '</th>'
