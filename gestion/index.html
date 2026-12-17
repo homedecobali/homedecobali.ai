@@ -449,6 +449,13 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   try { var l0 = localStorage.getItem('hdbg_lang'); if (LANGS.indexOf(l0) !== -1) lang = l0 } catch (e) {}
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
+    ["RMA-nummer handmatig toegekend; de klant heeft niet via Dewi ingediend.", "Número RMA asignado manualmente; el cliente no lo registró en Dewi.", "RMA number assigned manually; the customer did not register it with Dewi."],
+    ["Foto’s van het team", "Fotos del equipo", "Team photos"],
+    ["Bijvoorbeeld foto’s die de klant via WhatsApp stuurde.", "Por ejemplo, fotos que el cliente envió por WhatsApp.", "For example photos the customer sent via WhatsApp."],
+    ["Foto’s toevoegen", "Añadir fotos", "Add photos"],
+    ["{0} foto(’s) konden niet worden toegevoegd.", "No se han podido añadir {0} foto(s).", "{0} photo(s) could not be added."],
+    ["{0} foto(’s) toegevoegd", "{0} foto(s) añadida(s)", "{0} photo(s) added"],
+    ["Foto {0} van {1} uploaden…", "Subiendo foto {0} de {1}…", "Uploading photo {0} of {1}…"],
     ["Gemeld via WhatsApp", "Comunicado por WhatsApp", "Reported via WhatsApp"],
     ["Handmatig geregistreerd; de mail is ons antwoord aan de klant.", "Registrado manualmente; el correo es nuestra respuesta al cliente.", "Registered manually; the email is our reply to the customer."],
     ["Alleen meldingen met status {0}", "Solo incidencias con estado {0}", "Only reports with status {0}"],
@@ -3541,7 +3548,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
     function drawClaim(box, c){
       var ph = c.photos || [], its = c.it || [];
       function imgs(list, cap){ return list.map(function(x, n){ return '<button type="button" class="dz" data-u="' + escH(x.u) + '" data-cap="' + escH(cap + ' ' + (n + 1)) + '" aria-label="' + escH(T('Foto vergroten')) + '"><img src="' + escH(x.u) + '" alt="" loading="lazy"></button>' }).join('') }
-      var mp = ph.filter(function(f){ return f.k === 'mail' }), m = c.mail;
+      var mp = ph.filter(function(f){ return f.k === 'mail' }), sp = ph.filter(function(f){ return f.k === 'staff' }), m = c.mail;
       box.innerHTML = '<div class="kick">' + escH(c.no || T('Voorlopige melding (e-mail)')) + '</div><h2>' + escH((c.o || '') + (c.n ? ' · ' + c.n : '')) + '</h2>'
         + '<div class="dmeta"><span class="tag' + (c.st === 'nieuw' ? ' alert' : c.st === 'afgehandeld' ? ' done' : '') + '">' + escH(T(DOA_ST[c.st] || c.st)) + '</span>'
         + [T('Melding {0}', day(c.d)), T('verzonden {0}', day(c.sd)), T('besteld {0}', day(c.od))].map(function(x){ return '<span style="white-space:nowrap">' + escH(x) + '</span>' }).join(' · ') + '</div>'
@@ -3551,7 +3558,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         + (m ? '<div class="dmailb"><div class="dlab" style="margin-top:0">' + T(c.src === 'whatsapp' ? 'Gemeld via WhatsApp' : 'Gemeld per e-mail') + '</div>'
             + (m.subject ? '<p><b>' + escH(m.subject) + '</b>' + (m.received ? ' · ' + day(m.received) : '') + '</p>' : '')
             + (m.summary ? '<p>' + escH(m.summary) + '</p>' : '')
-            + '<p class="hint">' + escH(c.src === 'whatsapp' ? T('Handmatig geregistreerd; de mail is ons antwoord aan de klant.') : c.no ? T('De klant heeft de RMA daarna via Dewi ingediend.') : T('Nog geen RMA via Dewi: de klant moet de melding nog indienen.')) + (m.note ? ' ' + escH(T(m.note)) : '') + '</p>'
+            + '<p class="hint">' + escH(c.src === 'whatsapp' ? T('Handmatig geregistreerd; de mail is ons antwoord aan de klant.') : /dewi/.test(c.src || '') ? T('De klant heeft de RMA daarna via Dewi ingediend.') : c.no ? T('RMA-nummer handmatig toegekend; de klant heeft niet via Dewi ingediend.') : T('Nog geen RMA via Dewi: de klant moet de melding nog indienen.')) + (m.note ? ' ' + escH(T(m.note)) : '') + '</p>'
             + '<p><a href="https://mail.google.com/mail/?authuser=info@homedecobali.com#all/' + encodeURIComponent(m.thread) + '" target="_blank" rel="noopener">' + T('Open de mail in Gmail') + ' →</a></p>'
             + (mp.length ? '<div class="dlab">' + T('Foto’s uit de e-mail') + '</div><div class="phs">' + imgs(mp, T('E-mail')) + '</div>' : '') + '</div>' : '')
         + (c.desc && c.no ? '<div class="dit"><div class="dlab">' + T('Toelichting klant') + '</div><div class="dsch">' + escH(c.desc) + '</div></div>' : '')
@@ -3562,6 +3569,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
               + (!c.no ? '' : '<div class="dlab">' + T('Foto’s product') + '</div><div class="phs">' + (pp.length ? imgs(pp, T('Product')) : '<span class="same hint">' + T('Geen foto') + '</span>') + '</div>'
               + '<div class="dlab">' + T('Foto’s verpakking') + '</div><div class="phs">' + (pb.length ? imgs(pb, T('Verpakking')) : '<span class="same hint">' + T(k ? 'Zelfde doos als artikel 1' : 'Geen foto') + '</span>') + '</div>') + '</div>';
           }).join('')
+        + '<div class="dit"><div class="dlab" style="margin-top:0">' + T('Foto’s van het team') + '</div>'
+          + (sp.length ? '<div class="phs" style="margin-bottom:10px">' + imgs(sp, T('Foto')) + '</div>' : '<p class="hint" style="margin:0 0 10px">' + T('Bijvoorbeeld foto’s die de klant via WhatsApp stuurde.') + '</p>')
+          + '<label class="btn sec" style="cursor:pointer">+ ' + T('Foto’s toevoegen') + '<input type="file" id="dfup" accept="image/jpeg,image/png,image/webp" multiple hidden></label> <span class="hint" id="dfst" role="status"></span></div>'
         + (ph.length ? '<p class="hint">' + T('Foto-links zijn een uur geldig. Daarna de melding opnieuw openen.') + '</p>' : '')
         + '<div class="dact">' + (c.oid ? '<a class="btn sec" href="https://admin.shopify.com/store/c62tdp-kr/orders/' + encodeURIComponent(c.oid) + '" target="_blank" rel="noopener">' + T('Order in Shopify') + '</a>' : '')
         + (c.e ? '<a class="btn sec" href="mailto:' + escH(c.e) + '?subject=' + encodeURIComponent(c.no + ' · ' + (c.o || '')) + '">' + T('Mail klant') + '</a>' : '') + '</div>';
@@ -3576,6 +3586,24 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
           doaNewCount(true); toast(T('Status: {0}', T(DOA_ST[s])));
         }).catch(function(e){ box.querySelectorAll('.dsts .pill').forEach(function(x){ x.disabled = false }); if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
       } });
+      var up = box.querySelector('#dfup');
+      if (up) up.onchange = function(){
+        var files = [].slice.call(up.files || []), st = box.querySelector('#dfst'), done = 0, bad = 0;
+        if (!files.length) return; up.disabled = true;
+        function shrink(f){ return new Promise(function(ok, no){ var u = URL.createObjectURL(f), im = new Image();
+          im.onload = function(){ var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+            cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(u); ok(cv.toDataURL('image/jpeg', 0.82)); };
+          im.onerror = function(){ URL.revokeObjectURL(u); no(new Error('img')) }; im.src = u; }) }
+        function next(i){
+          if (i >= files.length) { up.disabled = false; if (bad) toast(T('{0} foto(’s) konden niet worden toegevoegd.', bad)); if (done) { toast(T('{0} foto(’s) toegevoegd', done)); var rr = rows.filter(function(x){ return x.id === c.id })[0] || { id:c.id, no:c.no, o:c.o }; openClaim(rr); } else if (st) st.textContent = ''; return; }
+          if (st) st.textContent = T('Foto {0} van {1} uploaden…', i + 1, files.length);
+          shrink(files[i]).then(function(d){ return doaPost({ action:'addphoto', id:c.id, data:d }) })
+            .then(function(j){ if (j && j.ok) done++; else bad++; next(i + 1) })
+            .catch(function(e){ if (String(e && e.message) === 'session') return; bad++; next(i + 1) });
+        }
+        next(0);
+      };
       box.querySelectorAll('button.dz').forEach(function(b){ b.onclick = function(){
         if (pic.open) return; picFrom = b;
         var img = new Image(); img.alt = ''; img.className = 'doaz'; img.src = b.getAttribute('data-u');
