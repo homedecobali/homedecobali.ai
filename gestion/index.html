@@ -3457,16 +3457,16 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '.dsrow .pill,.doa-d .dsts .pill{display:inline-flex;align-items:center;gap:8px}.dsrow .pill b{font-weight:normal;min-width:22px;padding:0 7px;border-radius:11px;background:rgba(0,0,0,.08);font-size:13px;line-height:22px;text-align:center}'
       + '.dsrow .pill[aria-pressed="true"] b{background:rgba(255,255,255,.25)}'
       + '.doa-d .doa-addf{display:inline-flex;align-items:center;cursor:pointer;font-size:14px;min-height:36px;padding:6px 14px;margin-top:2px}'
+      + '.nodes.n3{grid-template-columns:repeat(3,1fr)}.nodes.n3::before{left:16.67%;right:16.67%;background:linear-gradient(90deg,#A81C1C,#D9B32F,#2E7D4F)}.nodes.n3 .node b{text-align:center;font-weight:500}'
       + '#pic img.doaz{max-width:92vw;max-height:80vh;width:auto;height:auto}';
       document.head.appendChild(st); }
     main.innerHTML = '<div data-m="ship"><div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(T('DOA · schade bij ontvangst')) + '</h1></div>'
       + '<form class="wsearch" id="dsf" role="search"><input id="dsq" type="search" aria-label="' + T('Zoeken') + '" placeholder="' + T('Zoek op RMA, ordernummer, klant of artikel') + '" autocomplete="off"><button class="btn" type="submit">' + T('Zoeken') + '</button></form></div>'
-      + '<section class="panel wfun"><div class="pgrow"><h2>' + T('Schademeldingen') + ' <span class="doa-n" id="dcnt">…</span></h2>'
+      + '<section class="panel wfun"><div class="pgrow"><h2>' + T('Schademeldingen') + '</h2> <button type="button" class="pill" id="dall" aria-pressed="true">' + T('Alle') + '</button><span class="grow"></span>'
       + '<div class="pills" id="dpp" role="group" aria-label="' + T('Periode') + '">'
       + [['all','Alles'],['today','Vandaag'],['week','Deze week'],['month','Deze maand']].map(function(x, i){ return '<button type="button" class="pill" data-p="' + x[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(x[1]) + '</button>' }).join('')
-      + '</div></div><div class="dsrow" id="dss" role="group" aria-label="' + T('Status') + '"><span class="dsl hint">' + T('Status') + '</span>'
-      + Object.keys(DOA_ST).map(function(k){ return '<button type="button" class="pill" data-st="' + k + '" aria-pressed="false" title="' + escH(T('Alleen meldingen met status {0}', T(DOA_ST[k]))) + '"><span class="sdot ' + k + '" aria-hidden="true"></span>' + T(DOA_ST[k]) + ' <b id="dsc-' + k + '">–</b></button>' }).join('')
-      + '</div><div class="ifrow" style="margin-top:12px"><form class="f" id="dr"><label class="il">' + T('Van') + '<input id="dd1" type="date"></label><label class="il">' + T('t/m') + '<input id="dd2" type="date"></label><button class="btn sec" type="submit">' + T('Toon') + '</button></form>'
+      + '</div></div><div class="fun wait" id="dfn"></div>'
+      + '<div class="ifrow" style="margin-top:12px"><form class="f" id="dr"><label class="il">' + T('Van') + '<input id="dd1" type="date"></label><label class="il">' + T('t/m') + '<input id="dd2" type="date"></label><button class="btn sec" type="submit">' + T('Toon') + '</button></form>'
       + '<span class="grow"></span><span class="doa-sub hint" id="dst" role="status"></span>' + RFB('drf') + '</div></section>'
       + '<div class="work"><section class="panel doa-p"><div class="tblw"><table class="list doa"><thead><tr>'
       + '<th>' + T('Status') + '</th><th>' + T('RMA-nummer') + '</th><th>' + T('Order') + '</th><th>' + T('Orderdatum') + '</th><th>' + T('Verzenddatum') + '</th>'
@@ -3500,8 +3500,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       doaPost(Object.assign({ action:'list' }, q)).then(function(j){
         if (!document.body.contains(tb)) return;
         if (!j.ok) { $('dst').textContent = ''; tb.innerHTML = '<tr><td colspan="7" class="msgl">' + T(j.error === 'perm' ? 'Je hebt geen rechten voor dit onderdeel.' : 'De meldingen konden niet worden opgehaald. Probeer het opnieuw.') + '</td></tr>'; return; }
-        rows = j.rows || []; total = +j.total || 0; $('dcnt').textContent = total;
-        Object.keys(DOA_ST).forEach(function(k){ var e = $('dsc-' + k); if (e) e.textContent = (j.counts && j.counts[k] != null) ? j.counts[k] : '–' });
+        rows = j.rows || []; total = +j.total || 0; drawNodes(j.counts || {});
         $('dst').textContent = T('Bijgewerkt {0}', new Date().toLocaleTimeString(LOC(), { hour:'2-digit', minute:'2-digit' }));
         doaNewCount.n = +j['new'] || 0; doaNewCount.at = Date.now(); drawDoaNew(doaNewCount.n);
         draw();
@@ -3513,11 +3512,17 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (b < a) { toast(T('de begindatum ligt na de einddatum')); return; } setPeriod('range'); q.d1 = a; q.d2 = b; load(); };
     $('dsf').onsubmit = function(e){ e.preventDefault(); q.q = $('dsq').value.trim(); q.page = 1; load(); };
     $('drf').onclick = load;
-    document.querySelectorAll('#dss .pill').forEach(function(b){ b.onclick = function(){
-      var k = b.getAttribute('data-st'), on = q.st !== k; q.st = on ? k : ''; q.page = 1;
-      document.querySelectorAll('#dss .pill').forEach(function(x){ x.setAttribute('aria-pressed', on && x === b ? 'true' : 'false') });
-      load();
-    } });
+    // 17-12 (Rick): statusbollen zoals op Backorders en Verzendingen volgen; nog een keer klikken of Alle = alle statussen
+    var DOA_C = { nieuw:['#A81C1C','#fff'], in_behandeling:['#D9B32F','#3B2F24'], afgehandeld:['#2E7D4F','#fff'] }, cnt = null;
+    function drawNodes(c){
+      cnt = c || cnt || {}; var all = 0; Object.keys(DOA_ST).forEach(function(k){ all += +cnt[k] || 0 });
+      var f = $('dfn'); f.className = 'fun';
+      f.innerHTML = '<div class="nodes n3">' + Object.keys(DOA_ST).map(function(k){ var n = +cnt[k] || 0;
+        return '<button type="button" class="node" data-st="' + k + '" aria-pressed="' + (q.st === k ? 'true' : 'false') + '" style="--c:' + DOA_C[k][0] + ';--t:' + DOA_C[k][1] + '" aria-label="' + escH(T(DOA_ST[k]) + ': ' + pl(n, '{0} melding', '{0} meldingen')) + '"><span class="dot">' + n + '</span><b>' + T(DOA_ST[k]) + '</b></button>' }).join('') + '</div>';
+      f.querySelectorAll('.node').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-st'); q.st = q.st === k ? '' : k; q.page = 1; drawNodes(); load() } });
+      var a = $('dall'); a.textContent = T('Alle') + ' · ' + all; a.setAttribute('aria-pressed', q.st ? 'false' : 'true');
+    }
+    $('dall').onclick = function(){ if (!q.st) return; q.st = ''; q.page = 1; drawNodes(); load() };
     tb.addEventListener('click', function(e){
       var m = e.target.closest('button.more');
       if (m) { e.stopPropagation(); var ul = m.parentNode.querySelector('.its'), o = ul.hidden; ul.hidden = !o; m.setAttribute('aria-expanded', o ? 'true' : 'false'); m.querySelector('span').textContent = o ? '▾' : '▸'; return; }
