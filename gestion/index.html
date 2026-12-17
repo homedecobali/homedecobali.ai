@@ -449,6 +449,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
   try { var l0 = localStorage.getItem('hdbg_lang'); if (LANGS.indexOf(l0) !== -1) lang = l0 } catch (e) {}
   if (staff && LANGS.indexOf(staff.lang) !== -1) lang = staff.lang;
   var I18N = [
+    ["Alleen meldingen met status {0}", "Solo incidencias con estado {0}", "Only reports with status {0}"],
     ["Voorlopig · e-mail", "Provisional · email", "Provisional · email"],
     ["Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend", "Comunicado por email; el cliente aún no ha registrado el RMA en Dewi", "Reported by email; the customer has not yet registered the RMA with Dewi"],
     ["Voorlopige melding (e-mail)", "Incidencia provisional (email)", "Provisional report (email)"],
@@ -3437,6 +3438,12 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '.doa-d .tag{font-size:13px;padding:3px 9px;background:var(--hdb-soft);color:var(--hdb-brand);display:inline-block;border-radius:10px}.doa-d .tag.alert{background:#fff4e0;color:#8a2a1a;border:1px solid #f0d3a2}.doa-d .tag.done{background:var(--hdb-border);color:var(--hdb-espresso)}'
       + '.doa .tag.prov,.doa-d .tag.prov{background:#EEF1E2;color:#4f5a2a;border:1px solid #cdd6ad;white-space:nowrap}.doa .sku,.doa-d .sku{font-size:12px;letter-spacing:.5px;color:var(--hdb-brand);background:var(--hdb-soft);border-radius:6px;padding:1px 6px;margin-right:6px;white-space:nowrap}'
       + '.doa-d .dmailb{background:#fff;border:1px solid var(--hdb-border);border-left:4px solid #6B7A3A;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px}.doa-d .dmailb b{color:var(--hdb-espresso)}.doa-d .dmailb p{margin:4px 0}'
+      + '.sdot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;vertical-align:-2px;box-shadow:inset 0 -2px 3px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.25)}'
+      + '.sdot.nieuw{background:#C0392B}.sdot.in_behandeling{background:#E0A020}.sdot.afgehandeld{background:#4E8A3E}'
+      + '.dstat{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}'
+      + '.dsrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.dsrow .dsl{font-size:14px;margin-right:4px}'
+      + '.dsrow .pill,.doa-d .dsts .pill{display:inline-flex;align-items:center;gap:8px}.dsrow .pill b{font-weight:normal;min-width:22px;padding:0 7px;border-radius:11px;background:rgba(0,0,0,.08);font-size:13px;line-height:22px;text-align:center}'
+      + '.dsrow .pill[aria-pressed="true"] b{background:rgba(255,255,255,.25)}'
       + '#pic img.doaz{max-width:92vw;max-height:80vh;width:auto;height:auto}';
       document.head.appendChild(st); }
     main.innerHTML = '<div data-m="ship"><div class="whead"><div><div class="kick">' + T('Logistiek') + '</div><h1>' + escH(T('DOA · schade bij ontvangst')) + '</h1></div>'
@@ -3444,24 +3451,27 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       + '<section class="panel wfun"><div class="pgrow"><h2>' + T('Schademeldingen') + ' <span class="doa-n" id="dcnt">…</span></h2>'
       + '<div class="pills" id="dpp" role="group" aria-label="' + T('Periode') + '">'
       + [['all','Alles'],['today','Vandaag'],['week','Deze week'],['month','Deze maand']].map(function(x, i){ return '<button type="button" class="pill" data-p="' + x[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + T(x[1]) + '</button>' }).join('')
-      + '</div></div><div class="ifrow" style="margin-top:12px"><form class="f" id="dr"><label class="il">' + T('Van') + '<input id="dd1" type="date"></label><label class="il">' + T('t/m') + '<input id="dd2" type="date"></label><button class="btn sec" type="submit">' + T('Toon') + '</button></form>'
+      + '</div></div><div class="dsrow" id="dss" role="group" aria-label="' + T('Status') + '"><span class="dsl hint">' + T('Status') + '</span>'
+      + Object.keys(DOA_ST).map(function(k){ return '<button type="button" class="pill" data-st="' + k + '" aria-pressed="false" title="' + escH(T('Alleen meldingen met status {0}', T(DOA_ST[k]))) + '"><span class="sdot ' + k + '" aria-hidden="true"></span>' + T(DOA_ST[k]) + ' <b id="dsc-' + k + '">–</b></button>' }).join('')
+      + '</div><div class="ifrow" style="margin-top:12px"><form class="f" id="dr"><label class="il">' + T('Van') + '<input id="dd1" type="date"></label><label class="il">' + T('t/m') + '<input id="dd2" type="date"></label><button class="btn sec" type="submit">' + T('Toon') + '</button></form>'
       + '<span class="grow"></span><span class="doa-sub hint" id="dst" role="status"></span>' + RFB('drf') + '</div></section>'
       + '<div class="work"><section class="panel doa-p"><div class="tblw"><table class="list doa"><thead><tr>'
-      + '<th>' + T('RMA-nummer') + '</th><th>' + T('Order') + '</th><th>' + T('Orderdatum') + '</th><th>' + T('Verzenddatum') + '</th>'
+      + '<th>' + T('Status') + '</th><th>' + T('RMA-nummer') + '</th><th>' + T('Order') + '</th><th>' + T('Orderdatum') + '</th><th>' + T('Verzenddatum') + '</th>'
       + '<th class="c" title="' + escH(T('Kalenderdagen tussen verzenddatum en melding')) + '">' + T('Dgn na verzending') + '</th><th>' + T('Beschadigde artikelen') + '</th>'
-      + '</tr></thead><tbody id="dtb"><tr><td colspan="6" class="msgl">' + T('Meldingen ophalen…') + '</td></tr></tbody></table></div>'
+      + '</tr></thead><tbody id="dtb"><tr><td colspan="7" class="msgl">' + T('Meldingen ophalen…') + '</td></tr></tbody></table></div>'
       + '<div class="pager pgbot" id="dpg" style="margin-top:16px"></div></section></div></div>';
     var $ = function(i){ return document.getElementById(i) }, tb = $('dtb'), pg = $('dpg'), q = { period:'all', page:1, per:25 }, rows = [], total = 0, selId = null, dr = null, bd = null;
     function day(d){ var t = d ? new Date(d) : null; return !t || isNaN(t) ? '–' : t.toLocaleDateString(LOC(), { timeZone:'Europe/Madrid', day:'2-digit', month:'2-digit', year:'numeric' }) }
     function dcls(n){ return n == null ? 'dn' : n <= 2 ? 'd1' : n <= 4 ? 'd2' : n <= 7 ? 'd3' : 'd4' }
     function draw(){
-      if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="msgl">' + T(q.q || q.period !== 'all' ? 'Geen schademeldingen gevonden.' : 'Er zijn nog geen schademeldingen.') + '</td></tr>'; pg.innerHTML = ''; return; }
+      if (!rows.length) { tb.innerHTML = '<tr><td colspan="7" class="msgl">' + T(q.q || q.st || q.period !== 'all' ? 'Geen schademeldingen gevonden.' : 'Er zijn nog geen schademeldingen.') + '</td></tr>'; pg.innerHTML = ''; return; }
       tb.innerHTML = rows.map(function(r, i){
         var it = r.it || [], lab = function(x){ return (x.sku ? '<span class="sku">' + escH(x.sku) + '</span>' : '') + escH(x.t || '—') }, first = it.length ? lab(it[0]) : '—';
         var more = it.length > 1 ? '<button type="button" class="more" data-x="' + i + '" aria-expanded="false" title="' + escH(T('Alle artikelen tonen')) + '">+' + (it.length - 1) + ' <span aria-hidden="true">▸</span></button>'
           + '<ul class="its" hidden>' + it.map(function(x){ return '<li>' + lab(x) + '</li>' }).join('') + '</ul>' : '';
         return '<tr class="or' + (r.id === selId ? ' on' : '') + '" data-i="' + i + '" tabindex="0">'
-          + '<td>' + (r.no ? '<b>' + escH(r.no) + '</b>' : '<span class="tag prov" title="' + escH(T('Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend')) + '">' + T('Voorlopig · e-mail') + '</span>') + (r.st === 'nieuw' ? '<span class="tag alert">' + T('nieuw') + '</span>' : r.st === 'afgehandeld' ? '<span class="tag done" style="margin-left:6px">' + T('afgehandeld') + '</span>' : '') + '</td>'
+          + '<td><span class="dstat"><span class="sdot ' + escH(r.st) + '" aria-hidden="true"></span>' + escH(T(DOA_ST[r.st] || r.st)) + '</span></td>'
+          + '<td>' + (r.no ? '<b>' + escH(r.no) + '</b>' : '<span class="tag prov" title="' + escH(T('Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend')) + '">' + T('Voorlopig · e-mail') + '</span>') + '</td>'
           + '<td>' + escH(r.o || '–') + '</td><td>' + day(r.od) + '</td><td>' + day(r.sd) + '</td>'
           + '<td class="c"><span class="dg ' + dcls(r.dg) + '">' + (r.dg == null ? '–' : r.dg) + '</span></td>'
           + '<td class="ic">' + first + more + '</td></tr>';
@@ -3476,8 +3486,9 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       $('dst').textContent = T('Meldingen ophalen…');
       doaPost(Object.assign({ action:'list' }, q)).then(function(j){
         if (!document.body.contains(tb)) return;
-        if (!j.ok) { $('dst').textContent = ''; tb.innerHTML = '<tr><td colspan="6" class="msgl">' + T(j.error === 'perm' ? 'Je hebt geen rechten voor dit onderdeel.' : 'De meldingen konden niet worden opgehaald. Probeer het opnieuw.') + '</td></tr>'; return; }
+        if (!j.ok) { $('dst').textContent = ''; tb.innerHTML = '<tr><td colspan="7" class="msgl">' + T(j.error === 'perm' ? 'Je hebt geen rechten voor dit onderdeel.' : 'De meldingen konden niet worden opgehaald. Probeer het opnieuw.') + '</td></tr>'; return; }
         rows = j.rows || []; total = +j.total || 0; $('dcnt').textContent = total;
+        Object.keys(DOA_ST).forEach(function(k){ var e = $('dsc-' + k); if (e) e.textContent = (j.counts && j.counts[k] != null) ? j.counts[k] : '–' });
         $('dst').textContent = T('Bijgewerkt {0}', new Date().toLocaleTimeString(LOC(), { hour:'2-digit', minute:'2-digit' }));
         doaNewCount.n = +j['new'] || 0; doaNewCount.at = Date.now(); drawDoaNew(doaNewCount.n);
         draw();
@@ -3489,6 +3500,11 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
       if (b < a) { toast(T('de begindatum ligt na de einddatum')); return; } setPeriod('range'); q.d1 = a; q.d2 = b; load(); };
     $('dsf').onsubmit = function(e){ e.preventDefault(); q.q = $('dsq').value.trim(); q.page = 1; load(); };
     $('drf').onclick = load;
+    document.querySelectorAll('#dss .pill').forEach(function(b){ b.onclick = function(){
+      var k = b.getAttribute('data-st'), on = q.st !== k; q.st = on ? k : ''; q.page = 1;
+      document.querySelectorAll('#dss .pill').forEach(function(x){ x.setAttribute('aria-pressed', on && x === b ? 'true' : 'false') });
+      load();
+    } });
     tb.addEventListener('click', function(e){
       var m = e.target.closest('button.more');
       if (m) { e.stopPropagation(); var ul = m.parentNode.querySelector('.its'), o = ul.hidden; ul.hidden = !o; m.setAttribute('aria-expanded', o ? 'true' : 'false'); m.querySelector('span').textContent = o ? '▾' : '▸'; return; }
@@ -3527,7 +3543,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
         + [T('Melding {0}', day(c.d)), T('verzonden {0}', day(c.sd)), T('besteld {0}', day(c.od))].map(function(x){ return '<span style="white-space:nowrap">' + escH(x) + '</span>' }).join(' · ') + '</div>'
         + (c.e ? '<p class="dmail">' + escH(c.e) + (c.l ? ' · ' + escH(String(c.l).toUpperCase()) : '') + '</p>' : '')
         + (c.by && c.st !== 'nieuw' ? '<p class="hint" style="margin:0 0 12px">' + T('Status gezet door {0} op {1}', escH(c.by), day(c.at)) + '</p>' : '')
-        + '<div class="pills dsts" role="group" aria-label="' + T('Status') + '">' + Object.keys(DOA_ST).map(function(k){ return '<button type="button" class="pill" data-st="' + k + '" aria-pressed="' + (c.st === k ? 'true' : 'false') + '">' + T(DOA_ST[k]) + '</button>' }).join('') + '</div>'
+        + '<div class="pills dsts" role="group" aria-label="' + T('Status') + '">' + Object.keys(DOA_ST).map(function(k){ return '<button type="button" class="pill" data-st="' + k + '" aria-pressed="' + (c.st === k ? 'true' : 'false') + '"><span class="sdot ' + k + '" aria-hidden="true"></span>' + T(DOA_ST[k]) + '</button>' }).join('') + '</div>'
         + (m ? '<div class="dmailb"><div class="dlab" style="margin-top:0">' + T('Gemeld per e-mail') + '</div>'
             + (m.subject ? '<p><b>' + escH(m.subject) + '</b>' + (m.received ? ' · ' + day(m.received) : '') + '</p>' : '')
             + (m.summary ? '<p>' + escH(m.summary) + '</p>' : '')
@@ -3552,7 +3568,7 @@ table.back>thead>tr>th:first-child,table.back>tbody>tr>td:first-child{width:52px
           box.querySelectorAll('.dsts .pill').forEach(function(x){ x.disabled = false });
           if (!j.ok) { toast(T('De status kon niet worden opgeslagen. Probeer het opnieuw.')); return; }
           c.st = s; c.by = j.by; c.at = new Date().toISOString();
-          rows.forEach(function(r){ if (r.id === c.id) r.st = s }); draw(); drawClaim(box, c);
+          rows.forEach(function(r){ if (r.id === c.id) r.st = s }); draw(); drawClaim(box, c); load();
           doaNewCount(true); toast(T('Status: {0}', T(DOA_ST[s])));
         }).catch(function(e){ box.querySelectorAll('.dsts .pill').forEach(function(x){ x.disabled = false }); if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
       } });
