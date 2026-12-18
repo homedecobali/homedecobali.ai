@@ -526,6 +526,21 @@ table.doa tr.or:hover>td,table.doa tr.or.on>td,table.doa tr.or:focus-visible>td{
     ["Foto’s van het team", "Fotos del equipo", "Team photos"],
     ["Bijvoorbeeld foto’s die de klant via WhatsApp stuurde.", "Por ejemplo, fotos que el cliente envió por WhatsApp.", "For example photos the customer sent via WhatsApp."],
     ["Foto’s toevoegen", "Añadir fotos", "Add photos"],
+    ["Vervanging versturen", "Enviar reposición", "Send replacement"],
+    ["Vervangingsorder", "Pedido de reposición", "Replacement order"],
+    ["Vervangingsorder maken", "Crear pedido de reposición", "Create replacement order"],
+    ["Bevestig: vervangingsorder maken", "Confirmar: crear pedido de reposición", "Confirm: create replacement order"],
+    ["Vervangingsorder aanmaken in Shopify…", "Creando el pedido de reposición en Shopify…", "Creating the replacement order in Shopify…"],
+    ["Vervangingsorder {0} aangemaakt", "Pedido de reposición {0} creado", "Replacement order {0} created"],
+    ["Vervangingsorder in Shopify", "Pedido de reposición en Shopify", "Replacement order in Shopify"],
+    ["Kies minstens één beschadigd artikel.", "Elige al menos un artículo dañado.", "Choose at least one damaged item."],
+    ["Aantal", "Cantidad", "Quantity"],
+    ["Vorige poging mislukt: {0}", "El intento anterior falló: {0}", "Previous attempt failed: {0}"],
+    ["De vervangingsorder kon niet worden gemaakt. Probeer het opnieuw.", "No se ha podido crear el pedido de reposición. Inténtalo de nuevo.", "The replacement order could not be created. Please try again."],
+    ["{0} artikel(en) zonder SKU kunnen niet worden vervangen.", "{0} artículo(s) sin SKU no se pueden reponer.", "{0} item(s) without SKU cannot be replaced."],
+    ["In deze melding staat geen beschadigd artikel met SKU. Een vervanging kan alleen voor de beschadigde artikelen.", "Esta incidencia no tiene ningún artículo dañado con SKU. Solo se pueden reponer los artículos dañados.", "This report has no damaged item with a SKU. Only damaged items can be replaced."],
+    ["Maakt een vervangingsorder van € 0 op hetzelfde adres, alleen voor de beschadigde artikelen hieronder. De voorraad gaat er direct af en de order verschijnt in Logistiek voor het verzendetiket.", "Crea un pedido de reposición de 0 € a la misma dirección, solo con los artículos dañados de abajo. El stock se descuenta enseguida y el pedido aparece en Logística para la etiqueta de envío.", "Creates a €0 replacement order to the same address, only for the damaged items below. Stock is deducted right away and the order appears in Logistics for the shipping label."],
+    ["Maak het verzendetiket op deze order in Logistiek. De voorraad is afgeboekt; de klant krijgt de verzendbevestiging zodra de zending is doorgezet. Geen factuur, orderbevestiging of reviewverzoek.", "Haz la etiqueta de envío de este pedido en Logística. El stock ya se ha descontado; el cliente recibe la confirmación de envío cuando se tramita el envío. Sin factura, confirmación de pedido ni solicitud de reseña.", "Make the shipping label for this order in Logistics. Stock has been deducted; the customer gets the shipping confirmation once the shipment is processed. No invoice, order confirmation or review request."],
     ["{0} foto(’s) konden niet worden toegevoegd.", "No se han podido añadir {0} foto(s).", "{0} photo(s) could not be added."],
     ["{0} foto(’s) toegevoegd", "{0} foto(s) añadida(s)", "{0} photo(s) added"],
     ["Foto {0} van {1} uploaden…", "Subiendo foto {0} de {1}…", "Uploading photo {0} of {1}…"],
@@ -3571,7 +3586,7 @@ table.doa tr.or:hover>td,table.doa tr.or.on>td,table.doa tr.or:focus-visible>td{
         return '<tr class="or' + (r.id === selId ? ' on' : '') + '" data-i="' + i + '" tabindex="0">'
           + '<td><span class="dstat"><span class="sdot ' + escH(r.st) + '" aria-hidden="true"></span>' + escH(T(DOA_ST[r.st] || r.st)) + '</span></td>'
           + '<td>' + (r.no ? '<b>' + escH(r.no) + '</b>' : '<span class="tag prov" title="' + escH(T('Gemeld per e-mail; de klant heeft nog geen RMA via Dewi ingediend')) + '">' + T('Voorlopig · e-mail') + '</span>') + '</td>'
-          + '<td>' + escH(r.o || '–') + '</td><td data-l="' + escH(T('Orderdatum')) + '">' + day(r.od) + '</td><td data-l="' + escH(T('Verzenddatum')) + '">' + day(r.sd) + '</td>'
+          + '<td>' + escH(r.o || '–') + (r.rep && r.rep.st === 'done' && r.rep.o ? '<br><span class="tag prov" title="' + escH(T('Vervangingsorder')) + '">↻ ' + escH(r.rep.o) + '</span>' : '') + '</td><td data-l="' + escH(T('Orderdatum')) + '">' + day(r.od) + '</td><td data-l="' + escH(T('Verzenddatum')) + '">' + day(r.sd) + '</td>'
           + '<td class="c" data-l="' + escH(T('Dgn na verzending')) + '"><span class="dg ' + dcls(r.dg) + '">' + (r.dg == null ? '–' : r.dg) + '</span></td>'
           + '<td class="ic">' + first + more + '</td></tr>';
       }).join('');
@@ -3639,6 +3654,27 @@ table.doa tr.or:hover>td,table.doa tr.or.on>td,table.doa tr.or:focus-visible>td{
         drawClaim(box, j.claim);
       }).catch(function(e){ if (dr === mine && String(e && e.message) !== 'session') box.querySelector('.msgl').textContent = T('Geen verbinding. Probeer het opnieuw.'); });
     }
+    // 18-12 (Rick): blok Vervanging versturen. Alleen artikelen uit de melding mét SKU komen in aanmerking (server controleert opnieuw).
+    function repHTML(c){
+      if (!c.oid) return '';
+      var rep = c.rep || null, its = (c.it || []).filter(function(x){ return x.sku }), noSku = (c.it || []).filter(function(x){ return !x.sku }).length;
+      var h = '<div class="dit drep"><div class="dlab" style="margin-top:0">' + T('Vervanging versturen') + '</div>';
+      if (rep && rep.status === 'done') {
+        return h + '<p style="margin:0 0 8px"><span class="tag done">' + T('Vervangingsorder') + '</span> <b>' + escH(rep.order_name || '') + '</b>' + (rep.by ? ' · ' + escH(rep.by) : '') + (rep.done_at ? ' · ' + day(rep.done_at) : '') + '</p>'
+          + (rep.items && rep.items.length ? '<ul style="list-style:none;margin:0 0 10px;padding:0;font-size:14px">' + rep.items.map(function(i){ return '<li>' + escH(i.qty + '× ') + '<span class="sku">' + escH(i.sku) + '</span>' + escH(i.title || '') + '</li>' }).join('') + '</ul>' : '')
+          + (rep.msg ? '<p class="hint" style="margin:0 0 8px">' + escH(rep.msg) + '</p>' : '')
+          + '<p class="hint" style="margin:0 0 10px">' + T('Maak het verzendetiket op deze order in Logistiek. De voorraad is afgeboekt; de klant krijgt de verzendbevestiging zodra de zending is doorgezet. Geen factuur, orderbevestiging of reviewverzoek.') + '</p>'
+          + (rep.order_id ? '<a class="btn sec" style="text-decoration:none;display:inline-flex;align-items:center" href="https://admin.shopify.com/store/c62tdp-kr/orders/' + encodeURIComponent(rep.order_id) + '" target="_blank" rel="noopener">' + T('Vervangingsorder in Shopify') + '</a>' : '') + '</div>';
+      }
+      if (!its.length) return h + '<p class="hint" style="margin:0">' + T('In deze melding staat geen beschadigd artikel met SKU. Een vervanging kan alleen voor de beschadigde artikelen.') + '</p></div>';
+      h += '<p class="hint" style="margin:0 0 10px">' + T('Maakt een vervangingsorder van € 0 op hetzelfde adres, alleen voor de beschadigde artikelen hieronder. De voorraad gaat er direct af en de order verschijnt in Logistiek voor het verzendetiket.') + '</p>';
+      if (rep && rep.status === 'fout') h += '<p class="tag alert" style="margin:0 0 10px;display:block">' + escH(T('Vorige poging mislukt: {0}', rep.msg || '')) + '</p>';
+      h += its.map(function(x){ var k = escH(x.sku);
+        return '<label style="display:flex;align-items:center;gap:10px;margin:6px 0"><input type="checkbox" class="drep-i" data-sku="' + k + '" checked> <span class="sku">' + k + '</span><span style="flex:1">' + escH(x.t || '') + '</span>'
+          + '<span class="hint">' + T('Aantal') + '</span> <input type="number" class="drep-q" data-sku="' + k + '" min="1" max="10" value="1" style="width:64px" aria-label="' + escH(T('Aantal')) + '"></label>' }).join('');
+      if (noSku) h += '<p class="hint" style="margin:6px 0 0">' + T('{0} artikel(en) zonder SKU kunnen niet worden vervangen.', noSku) + '</p>';
+      return h + '<div style="margin-top:12px"><button type="button" class="btn" id="drep">' + T('Vervangingsorder maken') + '</button> <span class="hint" id="drst" role="status"></span></div></div>';
+    }
     function drawClaim(box, c){
       var ph = c.photos || [], its = c.it || [];
       function imgs(list, cap){ return list.map(function(x, n){ return '<button type="button" class="dz" data-u="' + escH(x.u) + '" data-cap="' + escH(cap + ' ' + (n + 1)) + '" aria-label="' + escH(T('Foto vergroten')) + '"><img src="' + escH(x.u) + '" alt="" loading="lazy"></button>' }).join('') }
@@ -3667,6 +3703,7 @@ table.doa tr.or:hover>td,table.doa tr.or.on>td,table.doa tr.or:focus-visible>td{
           + (sp.length ? '<div class="phs" style="margin-bottom:16px">' + imgs(sp, T('Foto')) + '</div>' : '<p class="hint" style="margin:0 0 10px">' + T('Bijvoorbeeld foto’s die de klant via WhatsApp stuurde.') + '</p>')
           + '<label class="btn sec doa-addf">+ ' + T('Foto’s toevoegen') + '<input type="file" id="dfup" accept="image/jpeg,image/png,image/webp" multiple hidden></label> <span class="hint" id="dfst" role="status"></span></div>'
         + (ph.length ? '<p class="hint">' + T('Foto-links zijn een uur geldig. Daarna de melding opnieuw openen.') + '</p>' : '')
+        + repHTML(c)
         + '<div class="dact">' + (c.oid ? '<a class="btn sec" href="https://admin.shopify.com/store/c62tdp-kr/orders/' + encodeURIComponent(c.oid) + '" target="_blank" rel="noopener">' + T('Order in Shopify') + '</a>' : '')
         + (c.e ? '<a class="btn sec" href="mailto:' + escH(c.e) + '?subject=' + encodeURIComponent(c.no + ' · ' + (c.o || '')) + '">' + T('Mail klant') + '</a>' : '') + '</div>';
       box.querySelectorAll('.dsts .pill').forEach(function(b){ b.onclick = function(){
@@ -3680,6 +3717,22 @@ table.doa tr.or:hover>td,table.doa tr.or.on>td,table.doa tr.or:focus-visible>td{
           doaNewCount(true); toast(T('Status: {0}', T(DOA_ST[s])));
         }).catch(function(e){ box.querySelectorAll('.dsts .pill').forEach(function(x){ x.disabled = false }); if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
       } });
+      // 18-12 (Rick): Vervanging versturen — alleen de beschadigde artikelen uit deze melding; maakt een vervangingsorder (0 euro) die in Logistiek komt
+      var rb = box.querySelector('#drep'), arm = null;
+      if (rb) rb.onclick = function(){
+        var sel = [].slice.call(box.querySelectorAll('.drep-i')).filter(function(x){ return x.checked }).map(function(x){
+          var q = box.querySelector('.drep-q[data-sku="' + x.getAttribute('data-sku').replace(/"/g, '') + '"]'); return { sku:x.getAttribute('data-sku'), qty:Math.max(1, Math.min(10, +(q && q.value) || 1)) } });
+        if (!sel.length) { toast(T('Kies minstens één beschadigd artikel.')); return; }
+        if (!arm) { rb.textContent = T('Bevestig: vervangingsorder maken'); rb.classList.add('arm'); arm = setTimeout(function(){ arm = null; rb.textContent = T('Vervangingsorder maken'); rb.classList.remove('arm') }, 6000); return; }
+        clearTimeout(arm); arm = null; rb.disabled = true; rb.innerHTML = '<span class="spin" aria-hidden="true"></span> ' + escH(T('Bezig…'));
+        var rs = box.querySelector('#drst'); if (rs) rs.textContent = T('Vervangingsorder aanmaken in Shopify…');
+        doaPost({ action:'replace', id:c.id, items:sel }).then(function(j){
+          if (j.rep) c.rep = j.rep;
+          if (j.ok) { toast(T('Vervangingsorder {0} aangemaakt', j.order_name || '')); rows.forEach(function(r){ if (r.id === c.id) r.rep = { st:'done', o:j.order_name } }); draw(); }
+          else if (rs) rs.textContent = j.reply || T('De vervangingsorder kon niet worden gemaakt. Probeer het opnieuw.');
+          if (j.ok || j.error === 'exists') drawClaim(box, c); else { rb.disabled = false; rb.textContent = T('Vervangingsorder maken'); rb.classList.remove('arm'); if (j.rep) drawClaim(box, c); if (j.reply) toast(j.reply); }
+        }).catch(function(e){ rb.disabled = false; rb.textContent = T('Vervangingsorder maken'); if (rs) rs.textContent = ''; if (String(e && e.message) !== 'session') toast('Geen verbinding. Probeer het opnieuw.'); });
+      };
       var up = box.querySelector('#dfup');
       if (up) up.onchange = function(){
         var files = [].slice.call(up.files || []), st = box.querySelector('#dfst'), done = 0, bad = 0;
